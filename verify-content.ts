@@ -4,11 +4,39 @@
  * against its own test cases using the SAME runner the app uses.
  * Usage: npx tsx verify-content.ts
  */
+import { readdirSync } from 'fs';
+import { join } from 'path';
 import { topics } from './lib/data/topics';
 import { challenges } from './lib/data/challenges';
 import { runTestCases } from './lib/testRunner';
+import { findStrayBackticks } from './lib/checkTemplateLiterals';
+
+/**
+ * Lesson prose lives in template literals, so a backtick used for inline code
+ * silently terminates the string. That produces a parse error far from the
+ * cause, so check it up front across every data file.
+ */
+function checkBackticks(): number {
+  const dirs = ['lib/data', 'lib/data/topics'];
+  let count = 0;
+  for (const dir of dirs) {
+    for (const name of readdirSync(dir)) {
+      if (!name.endsWith('.ts')) continue;
+      for (const issue of findStrayBackticks(join(dir, name))) {
+        console.log(`BACKTICK ${issue.file}:${issue.line}  ${issue.text}`);
+        count++;
+      }
+    }
+  }
+  return count;
+}
 
 async function main() {
+  const backtickIssues = checkBackticks();
+  if (backtickIssues > 0) {
+    console.log(`\n${backtickIssues} stray backtick(s) inside template literals — these break the build.\n`);
+  }
+
   // atob polyfill for Node (used by the JWT-decoding exercise)
   if (typeof globalThis.atob === 'undefined') {
     globalThis.atob = (s: string) => Buffer.from(s, 'base64').toString('binary');
@@ -42,8 +70,8 @@ async function main() {
     await check('challenge', c.id, c.solution, c.testCases);
   }
 
-  console.log(`\n${pass} checks passed, ${fail} failed`);
-  process.exit(fail > 0 ? 1 : 0);
+  console.log(`\n${pass} checks passed, ${fail} failed, ${backtickIssues} backtick issue(s)`);
+  process.exit(fail > 0 || backtickIssues > 0 ? 1 : 0);
 }
 
 main();

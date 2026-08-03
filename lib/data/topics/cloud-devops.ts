@@ -1,4 +1,5 @@
 import type { Topic } from '../../types';
+import { cloudDevopsExtraLessons } from './cloud-devops-expanded';
 
 export const cloudDevopsTopic: Topic = {
   id: 'cloud-devops',
@@ -9,7 +10,7 @@ export const cloudDevopsTopic: Topic = {
   textColor: 'text-sky-400',
   borderColor: 'border-sky-500/30',
   difficulty: 'Intermediate',
-  tags: ['Docker', 'Kubernetes', 'Linux', 'CI/CD', 'AWS', 'DevOps'],
+  tags: ['Docker', 'Kubernetes', 'Linux', 'CI/CD', 'AWS', 'DevOps', 'Terraform', 'Observability', 'Networking', 'Reliability'],
   lessons: [
     {
       id: 'devops-docker',
@@ -670,5 +671,6 @@ jobs:
         },
       ],
     },
+    ...cloudDevopsExtraLessons,
   ],
 };
