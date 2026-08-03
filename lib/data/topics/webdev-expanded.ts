@@ -1,4 +1,5 @@
 import type { Topic } from '../../types';
+import { reactNodeExtraLessons } from './react-node-expanded';
 
 export const javascriptTopic: Topic = {
   id: 'javascript',
@@ -888,7 +889,7 @@ export const reactNodeTopic: Topic = {
   textColor: 'text-cyan-400',
   borderColor: 'border-cyan-500/30',
   difficulty: 'Intermediate',
-  tags: ['React', 'Node.js', 'Express', 'REST API', 'JWT', 'GraphQL'],
+  tags: ['React', 'Node.js', 'Express', 'REST API', 'JWT', 'Rendering', 'Performance', 'Data Fetching', 'Testing', 'Production'],
   lessons: [
     {
       id: 'react-hooks',
@@ -1575,5 +1576,6 @@ app.get('/api/profile', requireAuth, (req, res) => {
         },
       ],
     },
+    ...reactNodeExtraLessons,
   ],
 };

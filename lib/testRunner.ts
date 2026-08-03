@@ -18,10 +18,22 @@ export function extractFuncName(code: string): string {
   return arrow?.[1] ?? '';
 }
 
-/** Deep-clone plain data; pass functions and undefined through untouched. */
+/**
+ * Deep-clone plain data so user code can't mutate a test case between runs,
+ * while passing functions through untouched — including functions nested inside
+ * arrays or objects, which JSON round-tripping would silently turn into null.
+ */
 function cloneArg(a: unknown): unknown {
-  if (typeof a === 'function' || a === undefined) return a;
-  return JSON.parse(JSON.stringify(a));
+  if (a === null || typeof a !== 'object') return a; // primitives, functions, undefined
+  if (Array.isArray(a)) return a.map(cloneArg);
+  if (a instanceof Date) return new Date(a.getTime());
+  if (a instanceof Map) return new Map([...a].map(([k, v]) => [cloneArg(k), cloneArg(v)]));
+  if (a instanceof Set) return new Set([...a].map(cloneArg));
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(a as Record<string, unknown>)) {
+    out[k] = cloneArg(v);
+  }
+  return out;
 }
 
 /**
