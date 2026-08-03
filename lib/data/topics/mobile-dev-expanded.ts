@@ -1042,7 +1042,6 @@ STATE MANAGEMENT, per platform
         type: 'fill_blank',
         question: 'Modelling screen state as one [BLANK] value rather than separate booleans makes impossible combinations unrepresentable. The [BLANK] pattern lets a ViewModel request data without knowing whether it comes from the network or the local database.',
         blanks: ['sealed', 'repository'],
-        errorNote: '',
         explanation: 'Four independent flags allow loading and error to be true simultaneously, which produces confusing interfaces. A repository hides the data source, which is what allows an app to adopt offline-first later without touching a single screen.',
       },
       {

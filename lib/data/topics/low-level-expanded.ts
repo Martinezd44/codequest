@@ -1316,7 +1316,6 @@ signal(SIGINT, handler);         // prefer sigaction in real code
           'A missing fflush call',
         ],
         correct: 1,
-        errorNote: '',
         explanation: 'End-of-file on a pipe means every write descriptor has been closed. If the reading process inherited the write end from fork and never closed it, one writer always exists — itself — so the read blocks forever.',
       },
       {
