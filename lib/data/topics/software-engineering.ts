@@ -1,4 +1,5 @@
 import type { Topic } from '../../types';
+import { softwareEngineeringExtraLessons } from './software-engineering-expanded';
 
 export const softwareEngineeringTopic: Topic = {
   id: 'software-engineering',
@@ -9,7 +10,7 @@ export const softwareEngineeringTopic: Topic = {
   textColor: 'text-indigo-400',
   borderColor: 'border-indigo-500/30',
   difficulty: 'Intermediate',
-  tags: ['Design Patterns', 'SOLID', 'Testing', 'Git', 'Agile', 'Clean Code'],
+  tags: ['Design Patterns', 'SOLID', 'Testing', 'Git', 'Agile', 'Clean Code', 'Code Review', 'Architecture', 'API Design', 'Debugging'],
   lessons: [
     {
       id: 'se-solid',
@@ -756,5 +757,6 @@ class Stack {
         },
       ],
     },
+    ...softwareEngineeringExtraLessons,
   ],
 };
