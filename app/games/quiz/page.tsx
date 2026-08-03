@@ -99,7 +99,7 @@ export default function QuizPage() {
 
   if (phase === 'select') {
     return (
-      <div className="p-8 max-w-xl mx-auto">
+      <div className="p-4 sm:p-8 max-w-xl mx-auto">
         <h1 className="text-3xl font-bold text-white mb-2">Quiz Mode</h1>
         <p className="text-zinc-400 mb-8">Test your knowledge with timed questions.</p>
 
@@ -154,7 +154,7 @@ export default function QuizPage() {
   if (phase === 'done') {
     const pct = Math.round((score / questions.length) * 100);
     return (
-      <div className="p-8 max-w-md mx-auto text-center">
+      <div className="p-4 sm:p-8 max-w-md mx-auto text-center">
         <div className="text-6xl mb-4">{pct >= 80 ? '🏆' : pct >= 60 ? '👍' : '📚'}</div>
         <h1 className="text-3xl font-bold text-white mb-2">Quiz Complete!</h1>
         <div className={`text-5xl font-bold mb-2 ${pct >= 80 ? 'text-emerald-400' : pct >= 60 ? 'text-yellow-400' : 'text-red-400'}`}>
@@ -182,7 +182,7 @@ export default function QuizPage() {
   const q = questions[current];
 
   return (
-    <div className="p-8 max-w-2xl mx-auto">
+    <div className="p-4 sm:p-8 max-w-2xl mx-auto">
       {/* Progress */}
       <div className="flex items-center justify-between mb-6">
         <span className="text-zinc-400 text-sm">Question {current + 1} of {questions.length}</span>

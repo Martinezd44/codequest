@@ -16,7 +16,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full`}>
       <body className="h-full bg-zinc-950 text-zinc-100 antialiased">
         <Navbar />
-        <main className="ml-56 min-h-screen">
+        {/* Mobile: offset the fixed top bar. Desktop: offset the fixed sidebar. */}
+        <main className="pt-14 md:pt-0 md:ml-56 min-h-screen">
           {children}
         </main>
       </body>

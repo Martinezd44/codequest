@@ -152,7 +152,7 @@ export default function FlashcardsPage() {
 
   if (deckIndex === null) {
     return (
-      <div className="p-8 max-w-4xl">
+      <div className="p-4 sm:p-8 max-w-4xl">
         <h1 className="text-3xl font-bold text-white mb-2">Flashcards</h1>
         <p className="text-zinc-400 mb-8">Choose a deck to study.</p>
         <div className="grid grid-cols-2 gap-4">
@@ -175,7 +175,7 @@ export default function FlashcardsPage() {
   if (!card) {
     // Done
     return (
-      <div className="p-8 max-w-md mx-auto text-center">
+      <div className="p-4 sm:p-8 max-w-md mx-auto text-center">
         <div className="text-6xl mb-4">🎉</div>
         <h2 className="text-2xl font-bold text-white mb-2">Deck Complete!</h2>
         <p className="text-zinc-400 mb-6">
@@ -200,7 +200,7 @@ export default function FlashcardsPage() {
   }
 
   return (
-    <div className="p-8 max-w-xl mx-auto">
+    <div className="p-4 sm:p-8 max-w-xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <button
           onClick={() => setDeckIndex(null)}

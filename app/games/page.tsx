@@ -29,13 +29,13 @@ const games = [
 
 export default function GamesPage() {
   return (
-    <div className="p-8 max-w-4xl">
+    <div className="p-4 sm:p-8 max-w-4xl">
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-white mb-2">Games</h1>
         <p className="text-zinc-400">Make learning stick with interactive games and challenges.</p>
       </div>
 
-      <div className="grid grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {games.map(g => (
           <div key={g.href} className={`border rounded-xl p-7 transition-colors ${g.color}`}>
             <div className="text-4xl mb-4">{g.icon}</div>

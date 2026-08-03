@@ -24,7 +24,7 @@ export default function TopicPage({ params }: { params: Promise<{ slug: string }
   const pct = Math.round((done / topic.lessons.length) * 100);
 
   return (
-    <div className="p-8 max-w-4xl">
+    <div className="p-4 sm:p-8 max-w-4xl">
       <Link href="/learn" className="text-zinc-400 hover:text-zinc-200 text-sm mb-6 inline-flex items-center gap-1 transition-colors">
         ← Learning Paths
       </Link>

@@ -9,7 +9,7 @@ export default function LearnPage() {
   const completedLessons = useProgress()?.completedLessons ?? [];
 
   return (
-    <div className="p-8 max-w-6xl">
+    <div className="p-4 sm:p-8 max-w-6xl">
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-white mb-2">Learning Paths</h1>
         <p className="text-zinc-400">
@@ -61,7 +61,7 @@ export default function LearnPage() {
               </div>
 
               {/* Lesson list preview */}
-              <div className="mt-4 pl-14 grid grid-cols-2 gap-2">
+              <div className="mt-4 md:pl-14 grid grid-cols-1 md:grid-cols-2 gap-2">
                 {topic.lessons.map(lesson => {
                   const isComplete = completedLessons.includes(lesson.id);
                   return (

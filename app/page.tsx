@@ -43,7 +43,7 @@ export default function Dashboard() {
   const nextUp = getNextLesson(progress.completedLessons);
 
   return (
-    <div className="p-8 max-w-6xl">
+    <div className="p-4 sm:p-8 max-w-6xl">
       {/* Reset confirm modal */}
       {showResetConfirm && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
@@ -147,7 +147,7 @@ export default function Dashboard() {
       )}
 
       {/* Stats bar */}
-      <div className="grid grid-cols-5 gap-4 mb-8">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
         {[
           { label: 'Day Streak', value: `${progress.streak} 🔥`, icon: '📅', color: 'text-orange-400' },
           { label: 'XP Earned', value: progress.xp.toLocaleString(), icon: '⚡', color: 'text-yellow-400' },
@@ -174,7 +174,7 @@ export default function Dashboard() {
       </div>
 
       {/* Quick access */}
-      <div className="grid grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <Link href="/challenges" className="bg-purple-500/10 border border-purple-500/20 rounded-xl p-5 hover:bg-purple-500/15 transition-colors group">
           <div className="text-2xl mb-2">🧩</div>
           <div className="text-white font-semibold group-hover:text-purple-300 transition-colors">Challenges</div>
@@ -205,7 +205,7 @@ export default function Dashboard() {
             View all →
           </Link>
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {topics.map(topic => {
             const topicLessons = topic.lessons.length;
             const done = topic.lessons.filter(l => progress.completedLessons.includes(l.id)).length;

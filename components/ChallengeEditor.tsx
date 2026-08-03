@@ -19,6 +19,7 @@ export default function ChallengeEditor({ challenge, onSolve, isSolved }: Challe
   const [showSolution, setShowSolution] = useState(false);
   const [showHints, setShowHints] = useState(false);
   const [activeTab, setActiveTab] = useState<'description' | 'approach'>('description');
+  const [mobilePane, setMobilePane] = useState<'problem' | 'code'>('problem');
 
   const allPassed = results?.every(r => r.passed) ?? false;
 
@@ -41,9 +42,29 @@ export default function ChallengeEditor({ challenge, onSolve, isSolved }: Challe
   };
 
   return (
-    <div className="flex h-full gap-0">
+    <div className="flex flex-col md:flex-row h-full gap-0">
+      {/* Mobile-only switch: the 50/50 split is unusable on a phone, so the
+          two panels become tabs and only one is mounted at a time. */}
+      <div className="md:hidden flex border-b border-zinc-800 bg-zinc-900 flex-shrink-0">
+        {(['problem', 'code'] as const).map(pane => (
+          <button
+            key={pane}
+            onClick={() => setMobilePane(pane)}
+            className={`flex-1 py-2.5 text-sm font-medium capitalize transition-colors ${
+              mobilePane === pane
+                ? 'text-cyan-400 border-b-2 border-cyan-400'
+                : 'text-zinc-400 hover:text-zinc-200'
+            }`}
+          >
+            {pane === 'problem' ? 'Problem' : 'Code'}
+          </button>
+        ))}
+      </div>
+
       {/* Left panel — problem */}
-      <div className="w-1/2 overflow-y-auto border-r border-zinc-800 p-6">
+      <div
+        className={`${mobilePane === 'problem' ? 'flex' : 'hidden'} md:flex flex-col w-full md:w-1/2 overflow-y-auto border-r border-zinc-800 p-4 sm:p-6`}
+      >
         <div className="flex items-center gap-3 mb-4">
           <h1 className="text-xl font-bold text-white">{challenge.title}</h1>
           {isSolved && <span className="text-emerald-400 text-sm">✓ Solved</span>}
@@ -146,7 +167,7 @@ export default function ChallengeEditor({ challenge, onSolve, isSolved }: Challe
       </div>
 
       {/* Right panel — editor */}
-      <div className="w-1/2 flex flex-col">
+      <div className={`${mobilePane === 'code' ? 'flex' : 'hidden'} md:flex w-full md:w-1/2 flex-col flex-1 min-h-0`}>
         <div className="flex-1 min-h-0">
           <MonacoEditor
             height="100%"

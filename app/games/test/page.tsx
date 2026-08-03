@@ -97,7 +97,7 @@ export default function TestPage() {
   if (phase === 'setup') {
     const total = getAllQuestions().length;
     return (
-      <div className="p-8 max-w-xl mx-auto">
+      <div className="p-4 sm:p-8 max-w-xl mx-auto">
         <div className="mb-8">
           <div className="text-4xl mb-3">📋</div>
           <h1 className="text-3xl font-bold text-white mb-2">Comprehensive Test</h1>
@@ -168,7 +168,7 @@ export default function TestPage() {
     };
 
     return (
-      <div className="p-8 max-w-2xl mx-auto">
+      <div className="p-4 sm:p-8 max-w-2xl mx-auto">
         <div className="text-center mb-8">
           <div className="text-5xl mb-3">{pct >= 80 ? '🏆' : pct >= 60 ? '👍' : '📚'}</div>
           <h1 className="text-3xl font-bold text-white mb-1">Test Complete</h1>
@@ -262,7 +262,7 @@ export default function TestPage() {
   const progress = ((current) / questions.length) * 100;
 
   return (
-    <div className="p-8 max-w-2xl mx-auto">
+    <div className="p-4 sm:p-8 max-w-2xl mx-auto">
       {/* Header */}
       <div className="flex items-center justify-between mb-2">
         <span className="text-zinc-400 text-sm">Question {current + 1} of {questions.length}</span>

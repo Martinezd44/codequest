@@ -43,7 +43,7 @@ export default function ProjectDetailPage() {
   }
 
   return (
-    <div className="p-8 max-w-4xl">
+    <div className="p-4 sm:p-8 max-w-4xl">
       {/* Back link */}
       <Link href="/projects" className="text-zinc-500 hover:text-zinc-300 text-sm flex items-center gap-1 mb-6 transition-colors">
         ← Back to Projects

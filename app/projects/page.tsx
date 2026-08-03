@@ -19,7 +19,7 @@ export default function ProjectsPage() {
   const doneCount = completedProjects.length;
 
   return (
-    <div className="p-8 max-w-6xl">
+    <div className="p-4 sm:p-8 max-w-6xl">
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-white mb-2">Projects</h1>
         <p className="text-zinc-400 mb-4">
