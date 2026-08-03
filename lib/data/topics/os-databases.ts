@@ -1,5 +1,6 @@
 import type { Topic } from '../../types';
 import { databasesExtraLessons } from './databases-expanded';
+import { operatingSystemsExtraLessons } from './operating-systems-expanded';
 
 export const operatingSystemsTopic: Topic = {
   id: 'operating-systems',
@@ -10,7 +11,7 @@ export const operatingSystemsTopic: Topic = {
   textColor: 'text-orange-400',
   borderColor: 'border-orange-500/30',
   difficulty: 'Intermediate',
-  tags: ['OS', 'Processes', 'Memory', 'Concurrency', 'File Systems'],
+  tags: ['OS', 'Processes', 'Memory', 'Concurrency', 'File Systems', 'Scheduling', 'Syscalls', 'IPC', 'Containers', 'Permissions'],
   lessons: [
     {
       id: 'os-processes-threads',
@@ -623,6 +624,7 @@ unlock(mutex1);      unlock(mutex2);`,
         },
       ],
     },
+    ...operatingSystemsExtraLessons,
   ],
 };
 
