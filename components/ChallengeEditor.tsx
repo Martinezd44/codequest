@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
-import type { Challenge, TestCase } from '@/lib/types';
+import type { Challenge } from '@/lib/types';
+import { runTestCases, type RunResult } from '@/lib/testRunner';
 
 const MonacoEditor = dynamic(() => import('@monaco-editor/react'), { ssr: false });
 
@@ -12,78 +13,21 @@ interface ChallengeEditorProps {
   isSolved?: boolean;
 }
 
-interface TestResult {
-  label: string;
-  passed: boolean;
-  expected: string;
-  got: string;
-}
-
-function runUserCode(code: string, testCases: TestCase[]): TestResult[] {
-  const results: TestResult[] = [];
-  try {
-    // eslint-disable-next-line no-new-func
-    const fn = new Function(`
-      ${code}
-      return { twoSum, isPalindrome, fizzBuzz, reverseString, maxSubArray, isValid, maxProfit, climbStairs, hasCycle, numIslands, mergeTwoLists, coinChange, search, longestCommonPrefix, productExceptSelf };
-    `);
-    const exports = fn();
-    const funcName = extractFunctionName(code);
-    const userFn = exports[funcName];
-
-    if (!userFn) throw new Error(`Could not find function: ${funcName}`);
-
-    testCases.forEach((tc, i) => {
-      try {
-        const args = tc.input.map(a => JSON.parse(JSON.stringify(a))); // deep clone
-        const got = userFn(...args);
-        const passed = JSON.stringify(got) === JSON.stringify(tc.expected);
-        results.push({
-          label: tc.label ?? `Test ${i + 1}`,
-          passed,
-          expected: JSON.stringify(tc.expected),
-          got: JSON.stringify(got),
-        });
-      } catch (e) {
-        results.push({
-          label: tc.label ?? `Test ${i + 1}`,
-          passed: false,
-          expected: JSON.stringify(tc.expected),
-          got: `Error: ${(e as Error).message}`,
-        });
-      }
-    });
-  } catch (e) {
-    results.push({
-      label: 'Compile Error',
-      passed: false,
-      expected: '',
-      got: `${(e as Error).message}`,
-    });
-  }
-  return results;
-}
-
-function extractFunctionName(code: string): string {
-  const match = code.match(/function\s+(\w+)/);
-  return match?.[1] ?? '';
-}
-
 export default function ChallengeEditor({ challenge, onSolve, isSolved }: ChallengeEditorProps) {
   const [code, setCode] = useState(challenge.starterCode);
-  const [results, setResults] = useState<TestResult[] | null>(null);
+  const [results, setResults] = useState<RunResult[] | null>(null);
   const [showSolution, setShowSolution] = useState(false);
   const [showHints, setShowHints] = useState(false);
   const [activeTab, setActiveTab] = useState<'description' | 'approach'>('description');
 
   const allPassed = results?.every(r => r.passed) ?? false;
 
-  const runTests = () => {
+  const runTests = async () => {
     if (challenge.testCases.length === 0) {
       setResults([{ label: 'No automated tests', passed: true, expected: '', got: 'Check your logic manually.' }]);
       return;
     }
-    const res = runUserCode(code, challenge.testCases);
+    const res = await runTestCases(code, challenge.testCases);
     setResults(res);
     if (res.every(r => r.passed) && onSolve && !isSolved) {
       onSolve();
@@ -233,7 +177,7 @@ export default function ChallengeEditor({ challenge, onSolve, isSolved }: Challe
           </div>
           <div className="p-3 max-h-48 overflow-y-auto">
             {results === null ? (
-              <p className="text-zinc-500 text-sm">Click "Run Tests" to check your solution.</p>
+              <p className="text-zinc-500 text-sm">Click &quot;Run Tests&quot; to check your solution.</p>
             ) : (
               <div className="space-y-2">
                 {allPassed && (

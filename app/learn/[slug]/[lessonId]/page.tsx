@@ -1,9 +1,10 @@
 'use client';
 
-import { use, useEffect, useState, useCallback } from 'react';
+import { use, useCallback } from 'react';
 import Link from 'next/link';
 import { getTopicById, getLessonById } from '@/lib/data/topics';
-import { getProgress, markLessonComplete } from '@/lib/progress';
+import { markLessonComplete } from '@/lib/progress';
+import { useProgress } from '@/lib/useProgress';
 import LessonViewer from '@/components/LessonViewer';
 
 export default function LessonPage({
@@ -14,16 +15,11 @@ export default function LessonPage({
   const { slug, lessonId } = use(params);
   const topic = getTopicById(slug);
   const lesson = getLessonById(slug, lessonId);
-  const [isCompleted, setIsCompleted] = useState(false);
-
-  useEffect(() => {
-    const p = getProgress();
-    setIsCompleted(p.completedLessons.includes(lessonId));
-  }, [lessonId]);
+  const completedLessons = useProgress()?.completedLessons ?? [];
+  const isCompleted = completedLessons.includes(lessonId);
 
   const handleComplete = useCallback(() => {
     markLessonComplete(lessonId);
-    setIsCompleted(true);
   }, [lessonId]);
 
   if (!topic || !lesson) {
@@ -53,7 +49,7 @@ export default function LessonPage({
         </div>
         <div className="flex-1 overflow-y-auto py-2">
           {topic.lessons.map((l, i) => {
-            const done = getProgress().completedLessons.includes(l.id);
+            const done = completedLessons.includes(l.id);
             const active = l.id === lessonId;
             return (
               <Link

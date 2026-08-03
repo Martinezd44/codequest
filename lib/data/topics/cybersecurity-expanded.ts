@@ -222,13 +222,20 @@ key = kdf.derive(password)   # 32 bytes suitable for AES-256
           description: 'A message was encrypted with a single-byte XOR key. Given the hex-encoded ciphertext, find the key by scoring each of the 256 possible decryptions by English letter frequency. Return the key (number 0-255).',
           type: 'coding',
           starterCode: `function breakSingleByteXOR(hexCiphertext) {
+  // hex string → array of byte values (Buffer doesn't exist in the browser)
+  const bytes = [];
+  for (let i = 0; i < hexCiphertext.length; i += 2) {
+    bytes.push(parseInt(hexCiphertext.slice(i, i + 2), 16));
+  }
+  const ENGLISH = ' etaoinshrdlucmfwypvbgkjqxz';
   // Try all 256 keys, score each decryption by frequency of common English chars
   // Return the key (0-255) that produces the most English-looking plaintext
-  const bytes = Buffer.from(hexCiphertext, 'hex');
-  const ENGLISH = ' etaoinshrdlucmfwypvbgkjqxz';
 }`,
           solution: `function breakSingleByteXOR(hexCiphertext) {
-  const bytes = Buffer.from(hexCiphertext, 'hex');
+  const bytes = [];
+  for (let i = 0; i < hexCiphertext.length; i += 2) {
+    bytes.push(parseInt(hexCiphertext.slice(i, i + 2), 16));
+  }
   const ENGLISH = ' etaoinshrdlucmfwypvbgkjqxz';
   let bestScore = -1, bestKey = 0;
   for (let key = 0; key < 256; key++) {
@@ -241,8 +248,8 @@ key = kdf.derive(password)   # 32 bytes suitable for AES-256
   return bestKey;
 }`,
           testCases: [
-            { input: ['1b37373331363f78151b7f2b783431333d78397828372d363c78373e783a393b3736'], expected: 88 },
-            { input: ['620e060e052a650c0e0b2a'], expected: 42 },
+            { input: ['1b37373331363f78151b7f2b783431333d78397828372d363c78373e783a393b3736'], expected: 88, label: 'Cryptopals set 1 challenge 3' },
+            { input: ['4b5e5e4b49410a4b5e0a4e4b5d44'], expected: 42, label: '"attack at dawn" XOR 42' },
           ],
           hints: ['XOR each byte with the candidate key', 'Score = count of bytes that decode to common English characters'],
         },
@@ -583,7 +590,7 @@ function modPow(base, exp, mod) {
           type: 'coding',
           starterCode: `function validateCertChain(chain, trustedRoots) {
   // chain: [{ subject, issuer, valid }] from leaf to root
-  // trustedRoots: Set of trusted root subject names
+  // trustedRoots: array of trusted root subject names
   // Return true if: chain[0].issuer == chain[1].subject,
   //                 chain[1].issuer == chain[2].subject,
   //                 chain[last].subject is in trustedRoots,
@@ -597,14 +604,14 @@ function modPow(base, exp, mod) {
   for (let i = 0; i < chain.length - 1; i++) {
     if (chain[i].issuer !== chain[i + 1].subject) return false;
   }
-  return trustedRoots.has(chain[chain.length - 1].subject);
+  return trustedRoots.includes(chain[chain.length - 1].subject);
 }`,
           testCases: [
-            { input: [[{ subject: 'github.com', issuer: 'DigiCert Intermediate', valid: true }, { subject: 'DigiCert Intermediate', issuer: 'DigiCert Root', valid: true }, { subject: 'DigiCert Root', issuer: 'DigiCert Root', valid: true }], new Set(['DigiCert Root'])], expected: true },
-            { input: [[{ subject: 'evil.com', issuer: 'FakeCA', valid: true }, { subject: 'FakeCA', issuer: 'FakeCA', valid: true }], new Set(['DigiCert Root'])], expected: false },
-            { input: [[{ subject: 'site.com', issuer: 'TrustedCA', valid: false }, { subject: 'TrustedCA', issuer: 'TrustedCA', valid: true }], new Set(['TrustedCA'])], expected: false },
+            { input: [[{ subject: 'github.com', issuer: 'DigiCert Intermediate', valid: true }, { subject: 'DigiCert Intermediate', issuer: 'DigiCert Root', valid: true }, { subject: 'DigiCert Root', issuer: 'DigiCert Root', valid: true }], ['DigiCert Root']], expected: true, label: 'Valid trusted chain' },
+            { input: [[{ subject: 'evil.com', issuer: 'FakeCA', valid: true }, { subject: 'FakeCA', issuer: 'FakeCA', valid: true }], ['DigiCert Root']], expected: false, label: 'Untrusted root' },
+            { input: [[{ subject: 'site.com', issuer: 'TrustedCA', valid: false }, { subject: 'TrustedCA', issuer: 'TrustedCA', valid: true }], ['TrustedCA']], expected: false, label: 'Expired/invalid leaf' },
           ],
-          hints: ['Check every cert has valid: true', 'Check each cert\'s issuer matches the next cert\'s subject', 'Check the last cert\'s subject is in trustedRoots'],
+          hints: ['Check every cert has valid: true', 'Check each cert\'s issuer matches the next cert\'s subject', 'Check the last cert\'s subject is in trustedRoots with .includes()'],
         },
       ],
       quiz: [
@@ -871,7 +878,7 @@ def is_debugged_linux():
   return encodedBytes.map(b => b ^ xorKey).map(b => String.fromCharCode(b)).join('');
 }`,
           testCases: [
-            { input: [[0x71, 0x4e, 0x44, 0x4e, 0x55, 0x55], 0x41], expected: '0/5/1/' },
+            { input: [[36, 55, 40, 45, 111, 34, 46, 44], 0x41], expected: 'evil.com', label: 'Hidden C2 address' },
             { input: [[72 ^ 0x20, 101 ^ 0x20, 108 ^ 0x20, 108 ^ 0x20, 111 ^ 0x20], 0x20], expected: 'Hello' },
             { input: [[0], 0], expected: '\0' },
           ],

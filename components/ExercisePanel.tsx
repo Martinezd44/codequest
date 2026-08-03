@@ -2,45 +2,11 @@
 
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
-import type { LessonExercise, TestCase } from '@/lib/types';
+import type { LessonExercise } from '@/lib/types';
 import { markExerciseSolved, getProgress } from '@/lib/progress';
+import { runTestCases, type RunResult } from '@/lib/testRunner';
 
 const MonacoEditor = dynamic(() => import('@monaco-editor/react'), { ssr: false });
-
-interface ExerciseResult {
-  label: string;
-  passed: boolean;
-  expected: string;
-  got: string;
-}
-
-function extractFuncName(code: string): string {
-  const m = code.match(/function\s+(\w+)/);
-  return m?.[1] ?? '';
-}
-
-function runExercise(userCode: string, testCases: TestCase[]): ExerciseResult[] {
-  const funcName = extractFuncName(userCode);
-  const results: ExerciseResult[] = [];
-  try {
-    // eslint-disable-next-line no-new-func
-    const userFn = new Function(`${userCode}; return ${funcName};`)();
-    if (typeof userFn !== 'function') throw new Error(`Could not find function "${funcName}"`);
-    testCases.forEach((tc, i) => {
-      try {
-        const args = JSON.parse(JSON.stringify(tc.input));
-        const got = userFn(...args);
-        const passed = JSON.stringify(got) === JSON.stringify(tc.expected);
-        results.push({ label: tc.label ?? `Test ${i + 1}`, passed, expected: JSON.stringify(tc.expected), got: JSON.stringify(got) });
-      } catch (e) {
-        results.push({ label: tc.label ?? `Test ${i + 1}`, passed: false, expected: JSON.stringify(tc.expected), got: `Error: ${(e as Error).message}` });
-      }
-    });
-  } catch (e) {
-    results.push({ label: 'Error', passed: false, expected: '', got: (e as Error).message });
-  }
-  return results;
-}
 
 interface Props {
   exercise: LessonExercise;
@@ -49,7 +15,7 @@ interface Props {
 
 export default function ExercisePanel({ exercise, index }: Props) {
   const [code, setCode] = useState(exercise.starterCode ?? '');
-  const [results, setResults] = useState<ExerciseResult[] | null>(null);
+  const [results, setResults] = useState<RunResult[] | null>(null);
   const [showSolution, setShowSolution] = useState(false);
   const [showHints, setShowHints] = useState(false);
   const [solved, setSolved] = useState(() => getProgress().solvedExercises.includes(exercise.id));
@@ -57,9 +23,9 @@ export default function ExercisePanel({ exercise, index }: Props) {
 
   const allPassed = (results?.length ?? 0) > 0 && results!.every(r => r.passed);
 
-  const run = () => {
+  const run = async () => {
     if (!exercise.testCases?.length) return;
-    const res = runExercise(code, exercise.testCases);
+    const res = await runTestCases(code, exercise.testCases, exercise.entryFn);
     setResults(res);
     if (res.every(r => r.passed) && !solved) {
       markExerciseSolved(exercise.id);

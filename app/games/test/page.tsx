@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import { topics } from '@/lib/data/topics';
 import type { QuizQuestion, MultipleChoiceQuestion, FillBlankQuestion, CodePredictQuestion, DebugQuestion } from '@/lib/types';
 import { saveQuizScore } from '@/lib/progress';
@@ -62,7 +62,6 @@ export default function TestPage() {
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [current, setCurrent] = useState(0);
   const [submitted, setSubmitted] = useState(false);
-  const [showResults, setShowResults] = useState(false);
 
   function startTest() {
     const pool = shuffle(getAllQuestions()).slice(0, count);
@@ -70,7 +69,6 @@ export default function TestPage() {
     setAnswers(pool.map(initAnswer));
     setCurrent(0);
     setSubmitted(false);
-    setShowResults(false);
     setPhase('taking');
   }
 

@@ -4,17 +4,54 @@ import type { UserProgress } from './types';
 
 const KEY = 'codequest_progress';
 
-export function getProgress(): UserProgress {
+// ── Reactive store ───────────────────────────────────────────────────────────
+// Components subscribe via useProgress() (lib/useProgress.ts). getSnapshot must
+// return a STABLE reference between writes or useSyncExternalStore loops forever,
+// so the parsed progress is cached and only invalidated when we save.
+const listeners = new Set<() => void>();
+let snapshot: UserProgress | null = null;
+
+export function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+/** Cached, referentially stable progress object for the current client state. */
+export function getSnapshot(): UserProgress {
+  if (snapshot === null) snapshot = readFromStorage();
+  return snapshot;
+}
+
+function notify(): void {
+  snapshot = null; // next read re-parses
+  listeners.forEach(l => l());
+}
+
+function readFromStorage(): UserProgress {
   if (typeof window === 'undefined') return defaultProgress();
   try {
     const stored = localStorage.getItem(KEY);
     if (!stored) return defaultProgress();
     const p = JSON.parse(stored) as UserProgress;
+    // Backfill fields added after a user's progress was first saved
+    if (!p.completedLessons) p.completedLessons = [];
+    if (!p.solvedChallenges) p.solvedChallenges = [];
     if (!p.solvedExercises) p.solvedExercises = [];
+    if (!p.completedProjects) p.completedProjects = [];
+    if (!p.quizScores) p.quizScores = {};
+    if (typeof p.xp !== 'number') p.xp = 0;
+    if (typeof p.streak !== 'number') p.streak = 0;
+    if (!p.lastVisit) p.lastVisit = new Date().toISOString();
     return p;
   } catch {
     return defaultProgress();
   }
+}
+
+export function getProgress(): UserProgress {
+  return getSnapshot();
 }
 
 function defaultProgress(): UserProgress {
@@ -33,6 +70,7 @@ function defaultProgress(): UserProgress {
 export function saveProgress(progress: UserProgress): void {
   if (typeof window === 'undefined') return;
   localStorage.setItem(KEY, JSON.stringify(progress));
+  notify(); // every subscribed page re-renders with the new state
 }
 
 export function markLessonComplete(lessonId: string): UserProgress {
@@ -87,7 +125,36 @@ export function markProjectComplete(projectId: string): UserProgress {
   return p;
 }
 
+/**
+ * Update the daily streak based on the last visit date.
+ * Call once when the app loads (e.g. on the dashboard).
+ * - Same day: streak unchanged
+ * - Consecutive day: streak + 1
+ * - Missed a day (or first visit): streak resets to 1
+ */
+export function touchStreak(): UserProgress {
+  const p = getProgress();
+  const today = new Date();
+  const last = new Date(p.lastVisit);
+  const dayMs = 24 * 60 * 60 * 1000;
+  const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+  const lastStart = new Date(last.getFullYear(), last.getMonth(), last.getDate()).getTime();
+  const diffDays = Math.round((todayStart - lastStart) / dayMs);
+
+  if (p.streak === 0 || diffDays > 1 || diffDays < 0) {
+    p.streak = 1; // first visit ever, or streak broken
+  } else if (diffDays === 1) {
+    p.streak += 1; // visited yesterday — extend the streak
+  }
+  // diffDays === 0 → already counted today, leave streak as-is
+
+  p.lastVisit = today.toISOString();
+  saveProgress(p);
+  return p;
+}
+
 export function resetProgress(): void {
   if (typeof window === 'undefined') return;
   localStorage.removeItem(KEY);
+  notify();
 }

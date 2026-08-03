@@ -132,15 +132,15 @@ Return results for integers 1 through n.`,
     categories: ['Strings', 'Two Pointers'],
     description: `Write a function that reverses a string. The input is given as an array of characters \`s\`.
 
-You must do this by modifying the input array in-place with O(1) extra memory.`,
+You must do this by modifying the input array in-place with O(1) extra memory, then return the array.`,
     examples: [
       { input: 's = ["h","e","l","l","o"]', output: '["o","l","l","e","h"]' },
       { input: 's = ["H","a","n","n","a","h"]', output: '["h","a","n","n","a","H"]' },
     ],
     constraints: ['1 <= s.length <= 10^5', 's[i] is a printable ASCII character.'],
     starterCode: `function reverseString(s) {
-  // Modify s in-place
-  // Your solution here
+  // Modify s in-place, then return it
+  return s;
 }`,
     solution: `function reverseString(s) {
   let left = 0, right = s.length - 1;
@@ -149,6 +149,7 @@ You must do this by modifying the input array in-place with O(1) extra memory.`,
     left++;
     right--;
   }
+  return s;
 }`,
     testCases: [
       { input: [['h', 'e', 'l', 'l', 'o']], expected: ['o', 'l', 'l', 'e', 'h'] },
@@ -235,7 +236,7 @@ An input string is valid if:
 }`,
     testCases: [
       { input: ['()'], expected: true },
-      { input: ['()[]{} '], expected: true },
+      { input: ['()[]{}'], expected: true },
       { input: ['(]'], expected: false },
       { input: ['([)]'], expected: false },
       { input: ['{[]}'], expected: true },
@@ -632,6 +633,215 @@ You must write an algorithm that runs in O(n) time and without using the divisio
       'No division needed!',
     ],
     approach: 'Two passes: left pass stores product of everything to the left of each index. Right pass multiplies by everything to the right. O(n) time, O(1) extra space (output array doesn\'t count).',
+  },
+  {
+    id: 'c16',
+    title: 'Contains Duplicate',
+    difficulty: 'Easy',
+    categories: ['Arrays', 'Hash Set'],
+    description: `Given an integer array \`nums\`, return \`true\` if any value appears at least twice in the array, and \`false\` if every element is distinct.`,
+    examples: [
+      { input: 'nums = [1,2,3,1]', output: 'true', explanation: '1 appears twice.' },
+      { input: 'nums = [1,2,3,4]', output: 'false' },
+    ],
+    constraints: ['1 <= nums.length <= 10^5', '-10^9 <= nums[i] <= 10^9'],
+    starterCode: `function containsDuplicate(nums) {
+  // Your solution here
+}`,
+    solution: `function containsDuplicate(nums) {
+  const seen = new Set();
+  for (const n of nums) {
+    if (seen.has(n)) return true;
+    seen.add(n);
+  }
+  return false;
+}`,
+    testCases: [
+      { input: [[1, 2, 3, 1]], expected: true },
+      { input: [[1, 2, 3, 4]], expected: false },
+      { input: [[1, 1, 1, 3, 3, 4, 3, 2, 4, 2]], expected: true },
+      { input: [[7]], expected: false },
+    ],
+    hints: [
+      'A Set only stores unique values — what happens when you try to add a duplicate?',
+      'Check .has() before you .add() and you can return early.',
+    ],
+    approach: 'Walk the array once, storing each value in a Set. If a value is already in the Set, you found a duplicate. O(n) time, O(n) space. (Alternative: sort first and compare neighbors — O(n log n) time, O(1) space.)',
+  },
+  {
+    id: 'c17',
+    title: 'Valid Anagram',
+    difficulty: 'Easy',
+    categories: ['Strings', 'Hash Map'],
+    description: `Given two strings \`s\` and \`t\`, return \`true\` if \`t\` is an anagram of \`s\`, and \`false\` otherwise.
+
+An anagram is a word formed by rearranging the letters of another word, using all the original letters exactly once.`,
+    examples: [
+      { input: 's = "anagram", t = "nagaram"', output: 'true' },
+      { input: 's = "rat", t = "car"', output: 'false' },
+    ],
+    constraints: ['1 <= s.length, t.length <= 5 * 10^4', 's and t consist of lowercase English letters'],
+    starterCode: `function isAnagram(s, t) {
+  // Your solution here
+}`,
+    solution: `function isAnagram(s, t) {
+  if (s.length !== t.length) return false;
+  const count = {};
+  for (const ch of s) count[ch] = (count[ch] ?? 0) + 1;
+  for (const ch of t) {
+    if (!count[ch]) return false;
+    count[ch]--;
+  }
+  return true;
+}`,
+    testCases: [
+      { input: ['anagram', 'nagaram'], expected: true },
+      { input: ['rat', 'car'], expected: false },
+      { input: ['a', 'ab'], expected: false },
+      { input: ['listen', 'silent'], expected: true },
+    ],
+    hints: [
+      'If the lengths differ, they can\'t be anagrams — check that first.',
+      'Count each character in s, then subtract counts while walking t.',
+      'If any count goes below zero (or a char is missing), return false.',
+    ],
+    approach: 'Count character frequencies of s in a map, then decrement for each character of t. If any character is missing or over-used, it\'s not an anagram. O(n) time, O(1) space (at most 26 keys).',
+  },
+  {
+    id: 'c18',
+    title: 'Move Zeroes',
+    difficulty: 'Easy',
+    categories: ['Arrays', 'Two Pointers'],
+    description: `Given an integer array \`nums\`, move all \`0\`'s to the end of it while maintaining the relative order of the non-zero elements.
+
+Note: you must do this in-place — modify and return the same array without making a copy.`,
+    examples: [
+      { input: 'nums = [0,1,0,3,12]', output: '[1,3,12,0,0]' },
+      { input: 'nums = [0]', output: '[0]' },
+    ],
+    constraints: ['1 <= nums.length <= 10^4', '-2^31 <= nums[i] <= 2^31 - 1'],
+    starterCode: `function moveZeroes(nums) {
+  // Modify nums in-place, then return it
+  return nums;
+}`,
+    solution: `function moveZeroes(nums) {
+  let insertPos = 0;
+  // First pass: copy every non-zero forward
+  for (let i = 0; i < nums.length; i++) {
+    if (nums[i] !== 0) {
+      nums[insertPos] = nums[i];
+      insertPos++;
+    }
+  }
+  // Second pass: fill the rest with zeroes
+  while (insertPos < nums.length) {
+    nums[insertPos] = 0;
+    insertPos++;
+  }
+  return nums;
+}`,
+    testCases: [
+      { input: [[0, 1, 0, 3, 12]], expected: [1, 3, 12, 0, 0] },
+      { input: [[0]], expected: [0] },
+      { input: [[1, 2, 3]], expected: [1, 2, 3] },
+      { input: [[0, 0, 1]], expected: [1, 0, 0] },
+    ],
+    hints: [
+      'Keep a pointer to where the next non-zero element should go.',
+      'Copy each non-zero element forward to that pointer, then advance it.',
+      'After all non-zeroes are placed, everything after the pointer becomes 0.',
+    ],
+    approach: 'Two-pointer technique: one pointer scans the array, the other marks where the next non-zero value belongs. Copy non-zeroes forward, then fill the tail with zeroes. O(n) time, O(1) space.',
+  },
+  {
+    id: 'c19',
+    title: 'Roman to Integer',
+    difficulty: 'Easy',
+    categories: ['Strings', 'Hash Map'],
+    description: `Roman numerals are represented by seven symbols: I=1, V=5, X=10, L=50, C=100, D=500, M=1000.
+
+Normally symbols are written largest to smallest and simply added. But when a smaller symbol appears BEFORE a larger one, it is subtracted (IV = 4, IX = 9, XL = 40, XC = 90, CD = 400, CM = 900).
+
+Given a roman numeral string \`s\`, convert it to an integer.`,
+    examples: [
+      { input: 's = "III"', output: '3' },
+      { input: 's = "LVIII"', output: '58', explanation: 'L = 50, V = 5, III = 3.' },
+      { input: 's = "MCMXCIV"', output: '1994', explanation: 'M = 1000, CM = 900, XC = 90, IV = 4.' },
+    ],
+    constraints: ['1 <= s.length <= 15', 's contains only the characters I, V, X, L, C, D, M', 's is a valid roman numeral in [1, 3999]'],
+    starterCode: `function romanToInt(s) {
+  // Your solution here
+}`,
+    solution: `function romanToInt(s) {
+  const values = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+  let total = 0;
+  for (let i = 0; i < s.length; i++) {
+    const cur = values[s[i]];
+    const next = values[s[i + 1]] ?? 0;
+    // If a smaller value comes before a larger one, subtract it
+    if (cur < next) total -= cur;
+    else total += cur;
+  }
+  return total;
+}`,
+    testCases: [
+      { input: ['III'], expected: 3 },
+      { input: ['LVIII'], expected: 58 },
+      { input: ['MCMXCIV'], expected: 1994 },
+      { input: ['IX'], expected: 9 },
+    ],
+    hints: [
+      'Map each symbol to its value first.',
+      'Compare each symbol with the NEXT one: if current < next, subtract it instead of adding.',
+      'IV = -1 + 5 = 4. That one rule handles all six subtraction cases.',
+    ],
+    approach: 'Walk the string once. If the current symbol\'s value is less than the next symbol\'s value, subtract it from the total; otherwise add it. O(n) time, O(1) space.',
+  },
+  {
+    id: 'c20',
+    title: 'Longest Substring Without Repeating Characters',
+    difficulty: 'Medium',
+    categories: ['Strings', 'Sliding Window'],
+    description: `Given a string \`s\`, find the length of the longest substring without repeating characters.
+
+A substring is a contiguous sequence of characters within the string.`,
+    examples: [
+      { input: 's = "abcabcbb"', output: '3', explanation: 'The answer is "abc", with length 3.' },
+      { input: 's = "bbbbb"', output: '1', explanation: 'The answer is "b".' },
+      { input: 's = "pwwkew"', output: '3', explanation: 'The answer is "wke". "pwke" is a subsequence, not a substring.' },
+    ],
+    constraints: ['0 <= s.length <= 5 * 10^4', 's consists of English letters, digits, symbols and spaces'],
+    starterCode: `function lengthOfLongestSubstring(s) {
+  // Your solution here
+}`,
+    solution: `function lengthOfLongestSubstring(s) {
+  const seen = new Set();
+  let left = 0;
+  let best = 0;
+  for (let right = 0; right < s.length; right++) {
+    // Shrink the window until the new char is unique
+    while (seen.has(s[right])) {
+      seen.delete(s[left]);
+      left++;
+    }
+    seen.add(s[right]);
+    best = Math.max(best, right - left + 1);
+  }
+  return best;
+}`,
+    testCases: [
+      { input: ['abcabcbb'], expected: 3 },
+      { input: ['bbbbb'], expected: 1 },
+      { input: ['pwwkew'], expected: 3 },
+      { input: [''], expected: 0 },
+      { input: ['dvdf'], expected: 3 },
+    ],
+    hints: [
+      'Use a sliding window: two pointers marking the current substring.',
+      'Track characters in the window with a Set.',
+      'When you hit a repeat, shrink the window from the left until the repeat is gone.',
+    ],
+    approach: 'Classic sliding window. Expand the right edge one character at a time; when a duplicate enters the window, move the left edge forward until the window is unique again. Each character is added and removed at most once → O(n) time, O(min(n, alphabet)) space.',
   },
 ];
 

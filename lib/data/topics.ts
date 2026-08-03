@@ -1,8 +1,10 @@
 import { fundamentalsTopic } from './topics/fundamentals';
-import { dsaTopic } from './topics/dsa';
+import { dsaTopic } from './topics/dsa-expanded';
 import { securityTopic } from './topics/security';
 import { terminalTopic } from './topics/terminal';
-import { webdevTopic, networkingTopic, gamedevTopic, jobprepTopic } from './topics/other';
+import { webdevTopic, jobprepTopic } from './topics/other';
+import { networkingTopic } from './topics/networking-expanded';
+import { gamedevTopic } from './topics/gamedev-expanded';
 import { operatingSystemsTopic, databasesTopic } from './topics/os-databases';
 import { softwareEngineeringTopic } from './topics/software-engineering';
 import { javascriptTopic, reactNodeTopic } from './topics/webdev-expanded';

@@ -81,16 +81,21 @@ export default function QuizPage() {
     }
   };
 
-  // Timer
+  // Countdown: one interval per question, cleared when answered or the phase changes.
   useEffect(() => {
     if (phase !== 'playing' || answered) return;
-    if (timeLeft <= 0) {
-      setAnswered(true);
-      return;
-    }
-    const t = setTimeout(() => setTimeLeft(tl => tl - 1), 1000);
-    return () => clearTimeout(t);
-  }, [phase, answered, timeLeft]);
+    const iv = setInterval(() => {
+      setTimeLeft(tl => {
+        if (tl <= 1) {
+          clearInterval(iv);
+          setAnswered(true); // time's up — reveal the answer
+          return 0;
+        }
+        return tl - 1;
+      });
+    }, 1000);
+    return () => clearInterval(iv);
+  }, [phase, answered, current]);
 
   if (phase === 'select') {
     return (

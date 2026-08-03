@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { challenges } from '@/lib/data/challenges';
-import { getProgress } from '@/lib/progress';
+import { useProgress } from '@/lib/useProgress';
 
 type Filter = 'All' | 'Easy' | 'Medium' | 'Hard';
 
@@ -15,12 +15,8 @@ const diffColors = {
 
 export default function ChallengesPage() {
   const [filter, setFilter] = useState<Filter>('All');
-  const [solvedIds, setSolvedIds] = useState<string[]>([]);
   const [search, setSearch] = useState('');
-
-  useEffect(() => {
-    setSolvedIds(getProgress().solvedChallenges);
-  }, []);
+  const solvedIds = useProgress()?.solvedChallenges ?? [];
 
   const filtered = challenges.filter(c => {
     const matchDiff = filter === 'All' || c.difficulty === filter;

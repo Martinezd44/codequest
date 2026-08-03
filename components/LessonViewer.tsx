@@ -107,14 +107,16 @@ const TOPIC_VISUALIZATIONS: Record<string, { title: string; url: string; descrip
     { title: 'RegExr', url: 'https://regexr.com', icon: '🔍', description: 'Essential for mastering grep, sed, and awk regex patterns used in shell scripting.' },
   ],
   networking: [
-    { title: 'Wireshark Sample Captures', url: 'https://wiki.wireshark.org/SampleCaptures', icon: '📡', description: 'Download real packet captures and open them in Wireshark to see live protocol traffic.' },
-    { title: 'Subnet Calculator', url: 'https://www.subnet-calculator.com', icon: '🔢', description: 'Visualize how subnetting divides IP ranges — see network/host boundaries instantly.' },
-    { title: 'HTTP Toolkit', url: 'https://httptoolkit.tech', icon: '🌐', description: 'Intercept and inspect HTTP/HTTPS traffic from your own applications.' },
+    { title: 'Wireshark', url: 'https://www.wireshark.org/download.html', icon: '📡', description: 'The industry-standard packet analyzer. Capture live traffic or open sample captures to see every byte of every protocol.' },
+    { title: 'Subnet Calculator', url: 'https://www.subnet-calculator.com', icon: '🔢', description: 'Visualize how subnetting divides IP ranges — see network/host bit boundaries instantly.' },
+    { title: 'HTTP Toolkit', url: 'https://httptoolkit.tech', icon: '🌐', description: 'Intercept and inspect HTTP/HTTPS traffic from your own apps in real time. Free and open source.' },
+    { title: 'Cisco Packet Tracer', url: 'https://www.netacad.com/courses/packet-tracer', icon: '🖧', description: 'Free network simulation tool from Cisco. Build virtual networks with routers, switches, and PCs — see routing in action.' },
   ],
   gamedev: [
-    { title: 'CS50 Game Dev', url: 'https://cs50.harvard.edu/games', icon: '🎮', description: 'Free Harvard course with video lectures and source code for 12 classic game implementations.' },
-    { title: 'GDScript Docs', url: 'https://docs.godotengine.org', icon: '🤖', description: 'Godot is the best free game engine for beginners — browser-based editor available.' },
-    { title: 'Physics Sandbox', url: 'https://phet.colorado.edu/en/simulations', icon: '⚡', description: 'Interactive physics simulations — understand the real math behind game physics.' },
+    { title: 'JS Paint (Canvas API sandbox)', url: 'https://jspaint.app', icon: '🎨', description: 'A full MS Paint clone built with the Canvas API — open DevTools and inspect how it uses ctx methods in real time.' },
+    { title: 'Phaser 3 Examples', url: 'https://phaser.io/examples', icon: '🎮', description: 'Hundreds of live, editable Canvas game examples: physics, tilemaps, sprites, cameras, input, and more.' },
+    { title: 'CS50 Game Dev', url: 'https://cs50.harvard.edu/games', icon: '🎓', description: 'Free Harvard course with video lectures and source code for 12 classic game implementations in Lua, C#, and JS.' },
+    { title: 'MDN Canvas Tutorial', url: 'https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial', icon: '📖', description: 'The official Canvas API tutorial — every drawing method, transformations, animation, and pixel manipulation.' },
   ],
   jobprep: [
     { title: 'LeetCode', url: 'https://leetcode.com', icon: '🧩', description: 'The industry standard for coding interview prep. Start with the Blind 75 list.' },
@@ -243,7 +245,7 @@ export default function LessonViewer({ lesson, topicId, onComplete, isCompleted 
                 return <p key={i} className="text-zinc-300 leading-relaxed">{section.content}</p>;
               }
               if (section.type === 'code') {
-                return <CodeBlock key={i} code={section.content} language={section.language} title={section.title} />;
+                return <CodeBlock key={i} code={section.content ?? ''} language={section.language} title={section.title} />;
               }
               if (section.type === 'tip') {
                 return (

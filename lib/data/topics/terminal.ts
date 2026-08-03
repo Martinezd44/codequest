@@ -406,13 +406,13 @@ set -o pipefail     # catch errors in pipes
           description: `Write a function parseArgs(args) that parses a command-line argument string array into an object.
 
 Rules:
-- Flags starting with -- with a value: --name Fanny → { name: "Fanny" }
-- Flags starting with -- without a value (boolean): --verbose → { verbose: true }
+- A flag (starts with --) takes the NEXT token as its value: --name Fanny → { name: "Fanny" }
+- If the next token is another flag (or there is none), the flag is boolean: --verbose → { verbose: true }
 - Positional args (no --): collect in an array as _
 
 Examples:
-• parseArgs(["--name", "Fanny", "--verbose", "file.txt"])
-  → { name: "Fanny", verbose: true, _: ["file.txt"] }`,
+• parseArgs(["--name", "Fanny", "file.txt", "--verbose"])
+  → { name: "Fanny", _: ["file.txt"], verbose: true }`,
           starterCode: `function parseArgs(args) {
   const result = { _: [] };
   let i = 0;
@@ -448,7 +448,7 @@ Examples:
   return result;
 }`,
           testCases: [
-            { input: [['--name', 'Fanny', '--verbose', 'file.txt']], expected: { name: 'Fanny', verbose: true, _: ['file.txt'] } },
+            { input: [['--name', 'Fanny', 'file.txt', '--verbose']], expected: { name: 'Fanny', verbose: true, _: ['file.txt'] } },
             { input: [['--output', 'result.txt']], expected: { output: 'result.txt', _: [] } },
             { input: [['pos1', 'pos2']], expected: { _: ['pos1', 'pos2'] } },
           ],

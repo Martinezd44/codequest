@@ -1,9 +1,10 @@
 'use client';
 
-import { use, useEffect, useState, useCallback } from 'react';
+import { use, useCallback } from 'react';
 import Link from 'next/link';
 import { getChallengeById } from '@/lib/data/challenges';
-import { getProgress, markChallengeSolved } from '@/lib/progress';
+import { markChallengeSolved } from '@/lib/progress';
+import { useProgress } from '@/lib/useProgress';
 import dynamic from 'next/dynamic';
 
 const ChallengeEditor = dynamic(() => import('@/components/ChallengeEditor'), { ssr: false });
@@ -11,16 +12,10 @@ const ChallengeEditor = dynamic(() => import('@/components/ChallengeEditor'), { 
 export default function ChallengePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const challenge = getChallengeById(id);
-  const [isSolved, setIsSolved] = useState(false);
-
-  useEffect(() => {
-    if (!challenge) return;
-    setIsSolved(getProgress().solvedChallenges.includes(id));
-  }, [id, challenge]);
+  const isSolved = useProgress()?.solvedChallenges.includes(id) ?? false;
 
   const handleSolve = useCallback(() => {
     markChallengeSolved(id);
-    setIsSolved(true);
   }, [id]);
 
   if (!challenge) {

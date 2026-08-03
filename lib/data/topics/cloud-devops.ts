@@ -591,7 +591,65 @@ jobs:
           ],
         },
       ],
-      exercises: [],
+      exercises: [
+        {
+          id: 'devops-cicd-ex1',
+          title: 'Pipeline Runner',
+          description: 'Model a CI pipeline. Write runPipeline(stages) that takes an array of { name, passed } stages and returns { status, failedAt, ran }: run stages in order and STOP at the first failure (like a real pipeline). status is "success" if all pass, otherwise "failed". failedAt is the failing stage\'s name or null. ran is how many stages executed (including the failing one).',
+          type: 'coding',
+          starterCode: `function runPipeline(stages) {
+  // run in order, stop at first failure
+  // return { status, failedAt, ran }
+}`,
+          solution: `function runPipeline(stages) {
+  let ran = 0;
+  for (const stage of stages) {
+    ran++;
+    if (!stage.passed) {
+      return { status: 'failed', failedAt: stage.name, ran };
+    }
+  }
+  return { status: 'success', failedAt: null, ran };
+}`,
+          testCases: [
+            {
+              input: [[{ name: 'lint', passed: true }, { name: 'test', passed: true }, { name: 'build', passed: true }]],
+              expected: { status: 'success', failedAt: null, ran: 3 },
+              label: 'All green',
+            },
+            {
+              input: [[{ name: 'lint', passed: true }, { name: 'test', passed: false }, { name: 'build', passed: true }]],
+              expected: { status: 'failed', failedAt: 'test', ran: 2 },
+              label: 'Stops at first failure — build never runs',
+            },
+            {
+              input: [[]],
+              expected: { status: 'success', failedAt: null, ran: 0 },
+              label: 'Empty pipeline',
+            },
+          ],
+          hints: [
+            'Loop the stages in order and count each one you run.',
+            'Return immediately when a stage fails — later stages must not run.',
+            'If the loop finishes, everything passed.',
+          ],
+        },
+        {
+          id: 'devops-cicd-ex2',
+          title: 'Set Up a Real CI Pipeline on This Project',
+          type: 'project',
+          description: 'Add GitHub Actions CI to a real repository (this CodeQuest app is perfect). Every push will automatically lint and build your code — exactly what employers expect you to know.',
+          hints: [],
+          projectSteps: [
+            'In your repo, create the folder .github/workflows/ and a file ci.yml inside it.',
+            'Define the trigger: on: [push, pull_request].',
+            'Add a job with steps: actions/checkout@v4, actions/setup-node@v4 (node-version: 20, cache: npm), then npm ci.',
+            'Add "npm run lint" and "npm run build" as separate steps — the job fails if either fails.',
+            'Commit, push, and watch the run in the repository\'s Actions tab. Make a deliberate lint error to see it fail, then fix it.',
+            'Stretch: add a status badge to your README.md and protect the main branch so PRs must pass CI before merging.',
+          ],
+        },
+      ],
       quiz: [
         {
           question: 'What is the difference between Continuous Delivery and Continuous Deployment?',

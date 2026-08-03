@@ -426,6 +426,237 @@ Examples:
         { question: 'Which CSS property controls alignment along the CROSS axis in Flexbox?', options: ['justify-content', 'align-items', 'flex-direction', 'gap'], correct: 1, explanation: 'align-items controls alignment on the cross axis (perpendicular to flex-direction). If flex-direction is row (default), the cross axis is vertical. justify-content controls the main axis.' },
       ],
     },
+    {
+      id: 'web-4',
+      title: 'The DOM & Browser APIs',
+      duration: '45 min',
+      sections: [
+        {
+          type: 'text',
+          content: 'The DOM (Document Object Model) is the browser\'s live, in-memory representation of your HTML as a tree of objects. JavaScript manipulates the page by reading and modifying this tree. Mastering DOM selection, manipulation, and events is the bridge between "knowing JavaScript" and "building interactive web pages" — and it\'s exactly what frameworks like React automate for you.',
+        },
+        {
+          type: 'code',
+          language: 'javascript',
+          title: 'Selecting & Modifying Elements',
+          content: `// Selecting — querySelector uses CSS selector syntax
+const title  = document.querySelector('h1');          // first match
+const cards  = document.querySelectorAll('.card');    // ALL matches (NodeList)
+const byId   = document.getElementById('app');        // fastest for ids
+
+// Reading & changing content
+title.textContent = 'Hello!';        // plain text — SAFE
+// title.innerHTML = userInput;      // DANGER: can inject scripts (XSS)!
+
+// Changing styles & classes
+title.style.color = 'cyan';               // inline style (one-off)
+title.classList.add('highlight');         // prefer classes
+title.classList.toggle('dark-mode');      // add if absent, remove if present
+title.classList.contains('highlight');    // true
+
+// Attributes & data
+const link = document.querySelector('a');
+link.getAttribute('href');
+link.setAttribute('target', '_blank');
+link.dataset.userId;             // reads data-user-id="..." attributes
+
+// Creating & inserting elements
+const li = document.createElement('li');
+li.textContent = 'New item';
+document.querySelector('ul').append(li);     // add to end
+li.remove();                                  // delete it
+
+// Loop over a NodeList
+cards.forEach(card => card.classList.add('visible'));`,
+        },
+        {
+          type: 'code',
+          language: 'javascript',
+          title: 'Events & Event Delegation',
+          content: `// Listening for events
+const button = document.querySelector('#save');
+button.addEventListener('click', (event) => {
+  console.log('clicked!', event.target);
+});
+
+// Common events: click, input, change, submit, keydown, scroll
+
+// Forms — prevent the default page reload
+document.querySelector('form').addEventListener('submit', (e) => {
+  e.preventDefault();                      // stop the browser reload
+  const data = new FormData(e.target);
+  console.log(data.get('email'));
+});
+
+// Live input handling
+document.querySelector('#search').addEventListener('input', (e) => {
+  console.log('User typed:', e.target.value);
+});
+
+// EVENT DELEGATION — one listener for many elements.
+// Events BUBBLE UP from the clicked element to its ancestors,
+// so a single parent listener can handle clicks on any child —
+// even children added later!
+document.querySelector('#todo-list').addEventListener('click', (e) => {
+  const item = e.target.closest('li');     // which <li> was clicked?
+  if (!item) return;
+  if (e.target.matches('.delete-btn')) {
+    item.remove();
+  } else {
+    item.classList.toggle('done');
+  }
+});`,
+        },
+        {
+          type: 'code',
+          language: 'javascript',
+          title: 'fetch, localStorage & Timers',
+          content: `// fetch — HTTP requests from the browser
+async function loadUsers() {
+  const res = await fetch('https://jsonplaceholder.typicode.com/users');
+  if (!res.ok) throw new Error(\`HTTP \${res.status}\`);
+  const users = await res.json();
+
+  const list = document.querySelector('#users');
+  list.innerHTML = '';                      // clear old content
+  for (const u of users) {
+    const li = document.createElement('li');
+    li.textContent = u.name;                // textContent = XSS-safe
+    list.append(li);
+  }
+}
+
+// POST with a JSON body
+await fetch('/api/todos', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ title: 'Learn the DOM', done: false }),
+});
+
+// localStorage — persist small data across page reloads (strings only!)
+localStorage.setItem('theme', 'dark');
+localStorage.getItem('theme');                            // 'dark'
+localStorage.setItem('todos', JSON.stringify(todos));     // objects → JSON
+const saved = JSON.parse(localStorage.getItem('todos') ?? '[]');
+
+// Timers
+const id = setTimeout(() => console.log('once, after 1s'), 1000);
+clearTimeout(id);
+const iv = setInterval(() => console.log('every 2s'), 2000);
+clearInterval(iv);`,
+        },
+        {
+          type: 'warning',
+          title: 'innerHTML + user input = XSS',
+          content: 'Setting element.innerHTML to anything that includes user input lets attackers inject <script> or onerror handlers into your page. Use textContent for text. This one habit prevents the most common web vulnerability — and this exact question shows up in interviews.',
+        },
+        {
+          type: 'tip',
+          title: 'This is what React automates',
+          content: 'Everything here — creating elements, updating them when data changes, wiring events — is what React does for you via the virtual DOM. Learning manual DOM work first means you\'ll understand what React is actually doing (and why it exists).',
+        },
+        {
+          type: 'keypoints',
+          title: 'Key Takeaways',
+          content: '',
+          items: [
+            'The DOM is a live tree of objects; querySelector/querySelectorAll select nodes with CSS selectors.',
+            'Use textContent (safe) over innerHTML (XSS risk) for user-provided text.',
+            'Prefer classList.add/remove/toggle over inline styles.',
+            'Events bubble up — event delegation puts one listener on a parent to handle all children.',
+            'e.preventDefault() stops form submits from reloading the page.',
+            'fetch + async/await for HTTP; localStorage (strings only) for small persistent data.',
+          ],
+        },
+      ],
+      exercises: [
+        {
+          id: 'web-4-ex1',
+          title: 'Escape User Input',
+          description: 'Write a function escapeHtml(str) that makes user text safe for HTML by replacing: & with &amp;, < with &lt;, > with &gt;, and " with &quot;. Replace & FIRST (otherwise you\'ll double-escape the others).',
+          type: 'coding',
+          starterCode: `function escapeHtml(str) {
+  // replace & first, then < > "
+}`,
+          solution: `function escapeHtml(str) {
+  return str
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}`,
+          testCases: [
+            { input: ['<script>alert("hi")</script>'], expected: '&lt;script&gt;alert(&quot;hi&quot;)&lt;/script&gt;' },
+            { input: ['Tom & Jerry'], expected: 'Tom &amp; Jerry' },
+            { input: ['plain text'], expected: 'plain text' },
+          ],
+          hints: [
+            'Use .replaceAll() for each character.',
+            'Order matters: escape & before the others.',
+            'Chain the four replaceAll calls.',
+          ],
+        },
+        {
+          id: 'web-4-ex2',
+          title: 'Build an Interactive To-Do List',
+          type: 'project',
+          description: 'Put the whole lesson together: build a to-do list page with vanilla JavaScript — no frameworks. You\'ll use selection, creation, events, delegation, and localStorage.',
+          hints: [],
+          projectSteps: [
+            'Create index.html with an <input>, an "Add" <button>, and an empty <ul id="list">.',
+            'On button click (and Enter key), create an <li> with the input text using createElement + textContent.',
+            'Add a delete button inside each <li>.',
+            'Use ONE event-delegation listener on the <ul>: clicking the delete button removes the item; clicking the text toggles a "done" class (strikethrough in CSS).',
+            'Save the todo array to localStorage after every change; load and render it on page load.',
+            'Stretch: add a filter (All / Active / Done) and a counter of remaining items.',
+          ],
+        },
+      ],
+      quiz: [
+        {
+          question: 'Why should you use textContent instead of innerHTML when displaying user input?',
+          options: [
+            'textContent is faster to type',
+            'innerHTML can execute injected markup/scripts (XSS) — textContent treats everything as plain text',
+            'innerHTML does not update the page immediately',
+            'textContent supports more characters',
+          ],
+          correct: 1,
+          explanation: 'innerHTML parses the string as HTML — user input like <img src=x onerror="stealCookies()"> would run. textContent renders it as inert text, neutralizing injection attacks.',
+        },
+        {
+          type: 'fill_blank',
+          question: 'Events [BLANK] up from the target element to its ancestors, which enables the [BLANK] pattern — one listener on a parent handling clicks for all its children.',
+          blanks: ['bubble', 'delegation'],
+          explanation: 'Event bubbling means a click on a child also fires on every ancestor. Event delegation exploits this: attach one listener to the parent and inspect e.target to see which child was clicked.',
+        },
+        {
+          type: 'code_predict',
+          question: 'What does this print?',
+          code: `localStorage.setItem('count', 5);
+const v = localStorage.getItem('count');
+console.log(typeof v, v + 1);`,
+          expected: 'string 51',
+          explanation: 'localStorage only stores strings — the number 5 becomes "5". typeof is "string", and "5" + 1 concatenates to "51". Use Number() or JSON.parse to get numbers back.',
+        },
+        {
+          type: 'debug',
+          question: 'Clicking the submit button reloads the whole page instead of running the handler\'s logic. What\'s missing?',
+          code: `document.querySelector('form').addEventListener('submit', (e) => {
+  const name = document.querySelector('#name').value;
+  addUser(name);
+});`,
+          options: [
+            'The listener should be on the button, not the form',
+            'e.preventDefault() is missing — the browser performs its default form submission (page reload)',
+            'addUser must be awaited',
+            'The selector should be document.getElementByForm()',
+          ],
+          correct: 1,
+          explanation: 'The browser\'s default action for a form submit is to send the form and reload the page. Call e.preventDefault() first so your JavaScript handles it instead.',
+        },
+      ],
+    },
   ],
 };
 
@@ -1185,7 +1416,7 @@ Examples:
 }`,
           testCases: [
             { input: ['()'], expected: true },
-            { input: ['()[]{} '], expected: true },
+            { input: ['()[]{}'], expected: true },
             { input: ['(]'], expected: false },
             { input: ['{[()]}'], expected: true },
             { input: ['(('], expected: false },
@@ -1323,12 +1554,14 @@ Examples:
         },
         {
           id: 'job-2-ex2', type: 'coding', title: 'LRU Cache Implementation',
+          entryFn: 'lruDemo',
           description: `Implement an LRU (Least Recently Used) cache with:
 - constructor(capacity): set max number of items
 - get(key): return value or -1 if not found (marks as recently used)
 - put(key, value): insert or update. If at capacity, evict least recently used item first.
 
-LRU is a classic interview question that combines a hash map (O(1) lookup) with a doubly linked list (O(1) eviction).`,
+LRU is a classic interview question that combines a hash map (O(1) lookup) with a doubly linked list (O(1) eviction).
+The lruDemo driver below is already complete — the tests run your class through a sequence of operations.`,
           starterCode: `class LRUCache {
   constructor(capacity) {
     this.capacity = capacity;
@@ -1338,20 +1571,27 @@ LRU is a classic interview question that combines a hash map (O(1) lookup) with 
   get(key) {
     if (!this.cache.has(key)) return -1;
     // Move to end (most recently used) by deleting and re-inserting
-    const val = this.cache.get(key);
-    this.cache.delete(key);
-    this.cache.set(key, val);
-    return val;
+    // TODO
   }
 
   put(key, value) {
-    if (this.cache.has(key)) this.cache.delete(key);
-    else if (this.cache.size >= this.capacity) {
-      // Evict least recently used (first item in Map)
-      this.cache.delete(this.cache.keys().next().value);
-    }
-    this.cache.set(key, value);
+    // If key exists, delete it first.
+    // Else if at capacity, evict the least recently used (first key in the Map).
+    // Then set the new value.
+    // TODO
   }
+}
+
+// Test driver (already complete — do not modify):
+// ops like ["put",1,1] or ["get",1]; returns the result of every get.
+function lruDemo(capacity, ops) {
+  const lru = new LRUCache(capacity);
+  const out = [];
+  for (const [op, key, value] of ops) {
+    if (op === 'put') lru.put(key, value);
+    else out.push(lru.get(key));
+  }
+  return out;
 }`,
           solution: `class LRUCache {
   constructor(capacity) {
@@ -1370,8 +1610,29 @@ LRU is a classic interview question that combines a hash map (O(1) lookup) with 
     else if (this.cache.size >= this.capacity) this.cache.delete(this.cache.keys().next().value);
     this.cache.set(key, value);
   }
+}
+
+function lruDemo(capacity, ops) {
+  const lru = new LRUCache(capacity);
+  const out = [];
+  for (const [op, key, value] of ops) {
+    if (op === 'put') lru.put(key, value);
+    else out.push(lru.get(key));
+  }
+  return out;
 }`,
-          testCases: [{ input: [], expected: null, label: 'Manual test — uses class' }],
+          testCases: [
+            {
+              input: [2, [['put', 1, 1], ['put', 2, 2], ['get', 1], ['put', 3, 3], ['get', 2], ['get', 1], ['get', 3]]],
+              expected: [1, -1, 1, 3],
+              label: 'Classic LeetCode 146 sequence — 2 was evicted',
+            },
+            {
+              input: [1, [['put', 'a', 10], ['put', 'b', 20], ['get', 'a'], ['get', 'b']]],
+              expected: [-1, 20],
+              label: 'Capacity 1 keeps only the newest',
+            },
+          ],
           hints: ['JavaScript Maps maintain insertion order!', 'Use delete + re-insert to mark an item as "most recently used".', 'The FIRST key in the Map is the least recently used.'],
         },
       ],
@@ -1513,6 +1774,169 @@ Examples:
       ],
       quiz: [
         { question: 'What is the most important section of a resume for entry-level candidates with no work experience?', options: ['Education (GPA)', 'Hobbies', 'Projects', 'References'], correct: 2, explanation: 'Projects demonstrate that you can actually build things — the core skill employers want. A deployed project with real code is concrete evidence of ability, unlike GPA which measures performance on academic tests.' },
+      ],
+    },
+    {
+      id: 'job-4',
+      title: 'Behavioral Interviews & the STAR Method',
+      duration: '40 min',
+      sections: [
+        {
+          type: 'text',
+          content: 'Half of most interview processes isn\'t technical at all. Behavioral interviews test how you work: how you handle conflict, failure, deadlines, and teamwork. The good news — they are extremely learnable. With ~8 prepared stories and one framework (STAR), you can answer virtually any behavioral question they throw at you.',
+        },
+        {
+          type: 'text',
+          content: 'STAR stands for Situation, Task, Action, Result. Situation: one or two sentences of context. Task: what YOU were responsible for. Action: the specific steps you personally took (this should be ~60% of your answer). Result: what happened, with a number if possible, plus what you learned. The most common mistake is spending too long on Situation and saying "we" instead of "I" during Action.',
+        },
+        {
+          type: 'code',
+          language: 'text',
+          title: 'A STAR answer, annotated',
+          content: `Question: "Tell me about a time you dealt with a difficult bug."
+
+[S] "In my capstone project — a Next.js study app — users reported
+    their progress randomly disappearing."                    (2 sentences max)
+
+[T] "I owned the progress-tracking feature, so it was on me
+    to find and fix it before our demo in three days."        (your responsibility)
+
+[A] "First I reproduced it: it only happened in private browsing.
+    I formed a hypothesis that localStorage was being cleared,
+    added logging to confirm, and discovered Safari throws on
+    setItem in private mode. I wrapped storage access in a
+    try/catch fallback to in-memory state, and added a banner
+    warning users their progress wouldn't persist."           (I, I, I — specific steps)
+
+[R] "The bug disappeared, the demo went smoothly, and I learned
+    to test storage code across browsers early. I also added
+    that check to our project's PR checklist."                (outcome + lesson)`,
+        },
+        {
+          type: 'text',
+          content: 'Build a story bank before you interview. You need roughly 8 stories covering: a hard technical problem, a conflict or disagreement, a failure or mistake, leadership or initiative, a tight deadline, receiving tough feedback, learning something quickly, and your proudest project. One good project can supply 3–4 different stories told from different angles. Write them down in STAR bullets — don\'t memorize scripts, memorize beats.',
+        },
+        {
+          type: 'code',
+          language: 'text',
+          title: 'The questions you will almost certainly get',
+          content: `"Tell me about yourself."
+  → 90-second pitch: present (what you do now) →
+    past (how you got here, 1-2 highlights) →
+    future (why THIS role excites you). Practice it out loud.
+
+"Why do you want to work here?"
+  → Something specific: their product, tech blog post, mission.
+    Generic answers ("great culture!") are instantly forgettable.
+
+"Tell me about a time you disagreed with a teammate."
+  → Show you disagreed respectfully, focused on the PROBLEM not
+    the person, sought data, and committed fully to the outcome
+    — even if the decision went the other way.
+
+"What's your biggest weakness?"
+  → A REAL weakness + concrete steps you're taking to improve.
+    Never "I'm a perfectionist." Example: "I used to hold onto
+    bugs too long before asking for help — now I timebox myself
+    to 45 minutes, then ask with a summary of what I've tried."
+
+"Tell me about a failure."
+  → Own it completely (no blaming), explain what you changed,
+    show the lesson stuck. Interviewers are testing for
+    accountability and growth, not perfection.
+
+"Do you have any questions for us?"  ← ALWAYS say yes.
+  → "What does success look like in the first 90 days?"
+  → "What's the team's biggest technical challenge right now?"
+  → "How does the team handle code reviews and mentorship?"`,
+        },
+        {
+          type: 'tip',
+          title: 'The "I vs we" rule',
+          content: 'Interviewers can only hire YOU, not your team. "We shipped the feature" tells them nothing about you. Say "I" for your actions and credit the team for theirs: "I designed the schema and wrote the API; a teammate built the UI." This is the single highest-leverage fix for behavioral answers.',
+        },
+        {
+          type: 'warning',
+          title: 'Never badmouth anyone',
+          content: 'Even in "conflict" or "difficult teammate" stories, stay generous to the other person. Describe the disagreement in terms of trade-offs and communication — never personalities. Interviewers assume that how you talk about past teammates is how you\'ll talk about them.',
+        },
+        {
+          type: 'keypoints',
+          title: 'Key Takeaways',
+          content: '',
+          items: [
+            'STAR: Situation (brief) → Task (your responsibility) → Action (~60%, say "I") → Result (numbers + lesson).',
+            'Prepare ~8 stories covering conflict, failure, deadlines, initiative, and learning — one project can yield several.',
+            'Practice "tell me about yourself" as a 90-second present → past → future pitch.',
+            'For weakness/failure questions: real answer + concrete improvement, full accountability, no blaming.',
+            'Always bring 2-3 specific questions for the interviewer.',
+          ],
+        },
+      ],
+      exercises: [
+        {
+          id: 'job-4-ex1',
+          title: 'STAR Answer Checker',
+          description: 'Practice recognizing complete STAR answers. Write a function starScore(answer) that takes an object with boolean fields { situation, task, action, result } and returns how many of the four components are present (0-4).',
+          type: 'coding',
+          starterCode: `function starScore(answer) {
+  // count how many of situation, task, action, result are true
+}`,
+          solution: `function starScore(answer) {
+  return [answer.situation, answer.task, answer.action, answer.result]
+    .filter(Boolean).length;
+}`,
+          testCases: [
+            { input: [{ situation: true, task: true, action: true, result: true }], expected: 4, label: 'Complete answer' },
+            { input: [{ situation: true, task: false, action: true, result: false }], expected: 2, label: 'Missing task & result' },
+            { input: [{ situation: false, task: false, action: false, result: false }], expected: 0 },
+          ],
+          hints: [
+            'Put the four booleans in an array.',
+            '.filter(Boolean) keeps only the true ones.',
+            '.length gives the count.',
+          ],
+        },
+        {
+          id: 'job-4-ex2',
+          title: 'Write Your Story Bank',
+          type: 'project',
+          description: 'The real exercise: build the story bank you\'ll use in every behavioral interview for the next few years.',
+          hints: [],
+          projectSteps: [
+            'Create a document with 8 headings: Hard bug, Conflict, Failure, Initiative, Deadline, Tough feedback, Fast learning, Proudest project.',
+            'Under each, write 4 STAR bullets (one line each) from your real experience — class projects, this CodeQuest app, group work, jobs.',
+            'Rewrite every Action bullet to start with "I" and a strong verb (designed, debugged, proposed, refactored).',
+            'Add a number to every Result you can (time saved, bugs fixed, score improved, users served).',
+            'Practice two stories out loud, timed: each should run 90 seconds to 2 minutes.',
+            'Write your 90-second "tell me about yourself" pitch (present → past → future) and rehearse it until it feels natural, not memorized.',
+          ],
+        },
+      ],
+      quiz: [
+        {
+          question: 'In a STAR answer, which part should take up the most time?',
+          options: ['Situation — set the scene thoroughly', 'Task — explain the requirements in detail', 'Action — the specific steps YOU took', 'Result — the outcome and metrics'],
+          correct: 2,
+          explanation: 'Action should be roughly 60% of the answer — it\'s where the interviewer learns how you think and work. Situation and Task should be brief setup; Result closes with the outcome and lesson.',
+        },
+        {
+          question: 'Which answer to "What\'s your biggest weakness?" is strongest?',
+          options: [
+            '"I\'m a perfectionist — I care too much about quality."',
+            '"I used to struggle asking for help; now I timebox debugging to 45 minutes, then ask with a summary of what I tried."',
+            '"I honestly can\'t think of one."',
+            '"I\'m sometimes late, but only when traffic is bad."',
+          ],
+          correct: 1,
+          explanation: 'A real weakness plus a concrete, believable improvement system shows self-awareness and growth. "Perfectionist" is a transparent dodge, "can\'t think of one" signals low self-awareness, and excuses signal low accountability.',
+        },
+        {
+          type: 'fill_blank',
+          question: 'STAR stands for Situation, [BLANK], Action, [BLANK] — and your actions should be described with "I", not "we".',
+          blanks: ['Task', 'Result'],
+          explanation: 'Situation-Task-Action-Result. Interviewers are evaluating you individually, so make your personal contribution explicit while still crediting teammates for theirs.',
+        },
       ],
     },
   ],

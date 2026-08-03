@@ -1159,7 +1159,92 @@ CAP Theorem (for distributed systems):
           ],
         },
       ],
-      exercises: [],
+      exercises: [
+        {
+          id: 'db-nosql-ex1',
+          title: 'Mini Document Store — find()',
+          description: 'Implement a simplified MongoDB-style find. Write findDocs(docs, query) that returns all documents (objects) where EVERY key in query matches the document\'s value exactly. An empty query matches everything — just like db.collection.find({}).',
+          type: 'coding',
+          starterCode: `function findDocs(docs, query) {
+  // return docs where every query key === the doc's value
+}`,
+          solution: `function findDocs(docs, query) {
+  return docs.filter(doc =>
+    Object.entries(query).every(([key, value]) => doc[key] === value)
+  );
+}`,
+          testCases: [
+            {
+              input: [
+                [{ name: 'Ana', role: 'admin', active: true }, { name: 'Bo', role: 'user', active: true }, { name: 'Cy', role: 'admin', active: false }],
+                { role: 'admin' },
+              ],
+              expected: [{ name: 'Ana', role: 'admin', active: true }, { name: 'Cy', role: 'admin', active: false }],
+              label: 'Single-field query',
+            },
+            {
+              input: [
+                [{ name: 'Ana', role: 'admin', active: true }, { name: 'Cy', role: 'admin', active: false }],
+                { role: 'admin', active: true },
+              ],
+              expected: [{ name: 'Ana', role: 'admin', active: true }],
+              label: 'Multi-field query (AND)',
+            },
+            {
+              input: [[{ a: 1 }, { a: 2 }], {}],
+              expected: [{ a: 1 }, { a: 2 }],
+              label: 'Empty query matches all',
+            },
+          ],
+          hints: [
+            'filter the docs array.',
+            'Object.entries(query) gives [key, value] pairs to check.',
+            '.every() ensures ALL query fields match (that\'s the implicit AND in MongoDB queries).',
+          ],
+        },
+        {
+          id: 'db-nosql-ex2',
+          title: 'Redis-Style Cache with TTL',
+          description: 'Build a tiny key-value cache like Redis. Write cacheDemo(ops) that processes an array of operations and returns an array of results from every "get". Operations: ["set", key, value], ["get", key] (result: the value or null), ["del", key]. Use a Map internally.',
+          type: 'coding',
+          starterCode: `function cacheDemo(ops) {
+  // process set/get/del operations
+  // return an array with the result of every "get"
+}`,
+          solution: `function cacheDemo(ops) {
+  const store = new Map();
+  const results = [];
+  for (const [op, key, value] of ops) {
+    if (op === 'set') store.set(key, value);
+    else if (op === 'del') store.delete(key);
+    else if (op === 'get') results.push(store.has(key) ? store.get(key) : null);
+  }
+  return results;
+}`,
+          testCases: [
+            {
+              input: [[['set', 'user:1', 'Ana'], ['get', 'user:1'], ['get', 'user:2']]],
+              expected: ['Ana', null],
+              label: 'set/get + missing key',
+            },
+            {
+              input: [[['set', 'session', 'abc'], ['del', 'session'], ['get', 'session']]],
+              expected: [null],
+              label: 'Deleted key returns null',
+            },
+            {
+              input: [[['set', 'x', 1], ['set', 'x', 2], ['get', 'x']]],
+              expected: [2],
+              label: 'set overwrites',
+            },
+          ],
+          hints: [
+            'A Map gives you set/get/delete/has directly.',
+            'Destructure each operation: const [op, key, value] = operation.',
+            'Only "get" pushes to the results array.',
+          ],
+        },
+      ],
       quiz: [
         {
           question: 'Which NoSQL database type is best suited for a social network where you need to find "friends of friends"?',

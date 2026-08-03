@@ -4,23 +4,23 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { topics } from '@/lib/data/topics';
 import { challenges } from '@/lib/data/challenges';
-import { getProgress, resetProgress } from '@/lib/progress';
-import type { UserProgress } from '@/lib/types';
+import { resetProgress, touchStreak } from '@/lib/progress';
+import { useProgress } from '@/lib/useProgress';
 import ProgressBar from '@/components/ProgressBar';
 
 const totalLessons = topics.reduce((sum, t) => sum + t.lessons.length, 0);
 
 export default function Dashboard() {
-  const [progress, setProgress] = useState<UserProgress | null>(null);
+  const progress = useProgress();
   const [showResetConfirm, setShowResetConfirm] = useState(false);
 
+  // Record today's visit for the streak counter (writes, then notifies subscribers).
   useEffect(() => {
-    setProgress(getProgress());
+    touchStreak();
   }, []);
 
   function handleReset() {
     resetProgress();
-    setProgress(getProgress());
     setShowResetConfirm(false);
   }
 
@@ -71,8 +71,9 @@ export default function Dashboard() {
       </div>
 
       {/* Stats bar */}
-      <div className="grid grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-5 gap-4 mb-8">
         {[
+          { label: 'Day Streak', value: `${progress.streak} 🔥`, icon: '📅', color: 'text-orange-400' },
           { label: 'XP Earned', value: progress.xp.toLocaleString(), icon: '⚡', color: 'text-yellow-400' },
           { label: 'Lessons Done', value: `${lessonsCompleted}/${totalLessons}`, icon: '📚', color: 'text-blue-400' },
           { label: 'Challenges Solved', value: `${challengesSolved}/${challenges.length}`, icon: '🧩', color: 'text-purple-400' },

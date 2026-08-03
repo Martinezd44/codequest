@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { getProjectById, getProjectsByTopic } from '@/lib/data/projects';
 import { topics } from '@/lib/data/topics';
-import { getProgress, markProjectComplete } from '@/lib/progress';
+import { markProjectComplete } from '@/lib/progress';
+import { useProgress } from '@/lib/useProgress';
 
 const difficultyStyle = {
   Easy: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
@@ -15,17 +16,11 @@ const difficultyStyle = {
 
 export default function ProjectDetailPage() {
   const params = useParams();
-  const router = useRouter();
   const id = params.id as string;
   const project = getProjectById(id);
-  const [completed, setCompleted] = useState(false);
+  const completed = useProgress()?.completedProjects?.includes(id) ?? false;
   const [showConfirm, setShowConfirm] = useState(false);
   const [justCompleted, setJustCompleted] = useState(false);
-
-  useEffect(() => {
-    const p = getProgress();
-    setCompleted((p.completedProjects ?? []).includes(id));
-  }, [id]);
 
   if (!project) {
     return (
@@ -43,7 +38,6 @@ export default function ProjectDetailPage() {
 
   function handleMarkComplete() {
     markProjectComplete(id);
-    setCompleted(true);
     setShowConfirm(false);
     setJustCompleted(true);
   }
@@ -158,7 +152,7 @@ export default function ProjectDetailPage() {
 
           {/* Skills */}
           <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
-            <h3 className="text-sm font-semibold text-white mb-3">Skills You'll Practice</h3>
+            <h3 className="text-sm font-semibold text-white mb-3">Skills You&apos;ll Practice</h3>
             <div className="flex flex-wrap gap-2">
               {project.skills.map(skill => (
                 <span key={skill} className="text-xs bg-zinc-800 text-zinc-300 px-2 py-1 rounded border border-zinc-700">

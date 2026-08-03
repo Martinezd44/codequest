@@ -39,7 +39,8 @@ export type QuizQuestion = MultipleChoiceQuestion | FillBlankQuestion | CodePred
 
 export interface LessonSection {
   type: 'text' | 'code' | 'tip' | 'warning' | 'keypoints';
-  content: string;
+  /** Body text. Not used by 'keypoints' sections, which render `items` instead. */
+  content?: string;
   language?: string;
   title?: string;
   items?: string[];
@@ -49,6 +50,8 @@ export interface TestCase {
   input: unknown[];
   expected: unknown;
   label?: string;
+  /** For exercises returning a function (closures): call the returned function with these args and compare THAT result. */
+  thenCall?: unknown[];
 }
 
 export interface LessonExercise {
@@ -61,6 +64,8 @@ export interface LessonExercise {
   testCases?: TestCase[];
   hints: string[];
   projectSteps?: string[];
+  /** Name of the function the tests should call. Needed when the code defines several functions or a class + driver. */
+  entryFn?: string;
 }
 
 export interface Lesson {

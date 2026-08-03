@@ -50,7 +50,7 @@ export default function Navbar() {
       </div>
 
       <div className="p-4 border-t border-zinc-800">
-        <div className="text-xs text-zinc-600 text-center">More topics coming soon</div>
+        <div className="text-xs text-zinc-600 text-center">20 topics · 98+ lessons</div>
       </div>
     </nav>
   );

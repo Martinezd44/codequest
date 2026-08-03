@@ -1,17 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { topics } from '@/lib/data/topics';
-import { getProgress } from '@/lib/progress';
+import { useProgress } from '@/lib/useProgress';
 import ProgressBar from '@/components/ProgressBar';
 
 export default function LearnPage() {
-  const [completedLessons, setCompleted] = useState<string[]>([]);
-
-  useEffect(() => {
-    setCompleted(getProgress().completedLessons);
-  }, []);
+  const completedLessons = useProgress()?.completedLessons ?? [];
 
   return (
     <div className="p-8 max-w-6xl">

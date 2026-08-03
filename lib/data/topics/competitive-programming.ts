@@ -839,7 +839,8 @@ print(range_updates(5, updates))  # [-5, 5, 25, 30, 20]`,
         {
           id: 'cp-4-ex1',
           title: 'Range Sum Query',
-          description: 'Given an integer array, handle multiple sumRange(left, right) queries returning the sum of elements between indices left and right inclusive.',
+          entryFn: 'rangeSumDemo',
+          description: 'Given an integer array, handle multiple sumRange(left, right) queries returning the sum of elements between indices left and right inclusive. The rangeSumDemo driver is already complete — the tests run your class through it.',
           type: 'coding',
           starterCode: `class NumArray {
   constructor(nums) {
@@ -848,6 +849,12 @@ print(range_updates(5, updates))  # [-5, 5, 25, 30, 20]`,
   sumRange(left, right) {
     // O(1) query
   }
+}
+
+// Test driver (already complete — do not modify):
+function rangeSumDemo(nums, queries) {
+  const na = new NumArray(nums);
+  return queries.map(([l, r]) => na.sumRange(l, r));
 }`,
           solution: `class NumArray {
   constructor(nums) {
@@ -859,9 +866,15 @@ print(range_updates(5, updates))  # [-5, 5, 25, 30, 20]`,
   sumRange(left, right) {
     return this.prefix[right + 1] - this.prefix[left];
   }
+}
+
+function rangeSumDemo(nums, queries) {
+  const na = new NumArray(nums);
+  return queries.map(([l, r]) => na.sumRange(l, r));
 }`,
           testCases: [
-            { input: [[[-2, 0, 3, -5, 2, -1]], [0, 2], [2, 5], [0, 5]], expected: [1, -1, -3] },
+            { input: [[-2, 0, 3, -5, 2, -1], [[0, 2], [2, 5], [0, 5]]], expected: [1, -1, -3], label: 'LeetCode 303 example' },
+            { input: [[5], [[0, 0]]], expected: [5], label: 'Single element' },
           ],
           hints: ['Build prefix[i+1] = prefix[i] + nums[i] in constructor', 'sumRange(L, R) = prefix[R+1] - prefix[L]'],
         },
@@ -1094,7 +1107,8 @@ class LazySegTree:
         {
           id: 'cp-5-ex1',
           title: 'Range Sum Query — Mutable',
-          description: 'Build a data structure for an integer array that supports update(i, val) and sumRange(left, right) both in O(log n).',
+          entryFn: 'mutableRangeDemo',
+          description: 'Build a data structure for an integer array that supports update(i, val) and sumRange(left, right) both in O(log n). The mutableRangeDemo driver is already complete — the tests run your class through a mixed sequence of sum and update operations.',
           type: 'coding',
           starterCode: `class NumArray {
   constructor(nums) {
@@ -1107,6 +1121,18 @@ class LazySegTree:
   _prefix(i) { /* Fenwick prefix sum */ }
   update(index, val) { /* add (val - old value) */ }
   sumRange(left, right) { /* prefix(right+1) - prefix(left) */ }
+}
+
+// Test driver (already complete — do not modify):
+// ops: ["sum", l, r] or ["update", i, val]; returns the result of every sum.
+function mutableRangeDemo(nums, ops) {
+  const na = new NumArray(nums);
+  const out = [];
+  for (const [op, a, b] of ops) {
+    if (op === 'update') na.update(a, b);
+    else out.push(na.sumRange(a, b));
+  }
+  return out;
 }`,
           solution: `class NumArray {
   constructor(nums) {
@@ -1130,9 +1156,20 @@ class LazySegTree:
   sumRange(left, right) {
     return this._prefix(right + 1) - this._prefix(left);
   }
+}
+
+function mutableRangeDemo(nums, ops) {
+  const na = new NumArray(nums);
+  const out = [];
+  for (const [op, a, b] of ops) {
+    if (op === 'update') na.update(a, b);
+    else out.push(na.sumRange(a, b));
+  }
+  return out;
 }`,
           testCases: [
-            { input: [[[1, 3, 5]], [1, 2], [2, 13], [0, 2]], expected: [9, 8] },
+            { input: [[1, 3, 5], [['sum', 0, 2], ['update', 1, 2], ['sum', 0, 2]]], expected: [9, 8], label: 'LeetCode 307 example' },
+            { input: [[2, 4], [['update', 0, 10], ['sum', 0, 1]]], expected: [14], label: 'Update then sum' },
           ],
           hints: ['Use a Fenwick tree (BIT) — simpler than full segment tree for sum queries', 'Track original values to compute delta on update'],
         },

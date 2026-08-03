@@ -256,10 +256,23 @@ ListView.builder(
         {
           id: 'mobile-1-ex2',
           title: 'State Counter Logic',
-          description: 'Implement the logic of a Flutter counter app: a state object with a count, an increment function, a decrement function (min 0), and a reset function.',
+          entryFn: 'counterDemo',
+          description: 'Implement the logic of a Flutter counter app: a state object with a count, an increment function, a decrement function (min 0), and a reset function. The counterDemo driver is already complete — the tests exercise your counter through it.',
           type: 'coding',
           starterCode: `function createCounter(initialValue = 0) {
   // Return an object with: count, increment(), decrement() (min 0), reset()
+}
+
+// Test driver (already complete — do not modify):
+function counterDemo(initialValue) {
+  const c = createCounter(initialValue);
+  c.increment();
+  const afterInc = c.count;
+  c.decrement();
+  const afterDec = c.count;
+  c.reset();
+  const afterReset = c.count;
+  return { afterInc, afterDec, afterReset };
 }`,
           solution: `function createCounter(initialValue = 0) {
   let count = initialValue;
@@ -269,12 +282,23 @@ ListView.builder(
     decrement() { if (count > 0) count--; },
     reset() { count = initialValue; },
   };
+}
+
+function counterDemo(initialValue) {
+  const c = createCounter(initialValue);
+  c.increment();
+  const afterInc = c.count;
+  c.decrement();
+  const afterDec = c.count;
+  c.reset();
+  const afterReset = c.count;
+  return { afterInc, afterDec, afterReset };
 }`,
           testCases: [
             { input: [0], expected: { afterInc: 1, afterDec: 0, afterReset: 0 } },
             { input: [5], expected: { afterInc: 6, afterDec: 5, afterReset: 5 } },
           ],
-          hints: ['Use a closure to store private count', 'decrement should not go below 0'],
+          hints: ['Use a closure to store private count', 'decrement should not go below 0', 'Use a getter (get count() { ... }) so c.count always reads the current value'],
         },
       ],
       quiz: [
@@ -706,7 +730,8 @@ fun TaskScreen(viewModel: TaskViewModel = viewModel()) {
         {
           id: 'mobile-3-ex1',
           title: 'Null-Safe Operations',
-          description: 'Implement Kotlin-style null safety in JavaScript. Given a value that may be null/undefined, implement safeGet (returns value or default) and safeCall (applies function only if value exists, returns null otherwise).',
+          entryFn: 'nullSafeDemo',
+          description: 'Implement Kotlin-style null safety in JavaScript. Given a value that may be null/undefined, implement safeGet (returns value or default) and safeCall (applies function only if value exists, returns null otherwise). The nullSafeDemo driver is already complete — the tests exercise both functions through it.',
           type: 'coding',
           starterCode: `function safeGet(value, defaultValue) {
   // Return value if not null/undefined, otherwise return defaultValue
@@ -716,6 +741,14 @@ fun TaskScreen(viewModel: TaskViewModel = viewModel()) {
 function safeCall(value, fn) {
   // Apply fn(value) only if value is not null/undefined, else return null
   // Equivalent to Kotlin's ?. (safe call operator)
+}
+
+// Test driver (already complete — do not modify):
+function nullSafeDemo(value, defaultValue) {
+  return {
+    got: safeGet(value, defaultValue),
+    len: safeCall(value, v => v.length),
+  };
 }`,
           solution: `function safeGet(value, defaultValue) {
   return value != null ? value : defaultValue;
@@ -723,12 +756,18 @@ function safeCall(value, fn) {
 
 function safeCall(value, fn) {
   return value != null ? fn(value) : null;
+}
+
+function nullSafeDemo(value, defaultValue) {
+  return {
+    got: safeGet(value, defaultValue),
+    len: safeCall(value, v => v.length),
+  };
 }`,
           testCases: [
-            { input: [null, 'default'], expected: 'default' },
-            { input: ['hello', 'default'], expected: 'hello' },
-            { input: [null, (x: string) => x.length], expected: null },
-            { input: ['hello', (x: string) => x.length], expected: 5 },
+            { input: [null, 'default'], expected: { got: 'default', len: null }, label: 'null falls back' },
+            { input: ['hello', 'default'], expected: { got: 'hello', len: 5 }, label: 'Present value passes through' },
+            { input: [undefined, 'x'], expected: { got: 'x', len: null }, label: 'undefined also falls back' },
           ],
           hints: ['Use != null to catch both null and undefined (like Kotlin)', 'safeCall should return null if value is null, otherwise apply the function'],
         },

@@ -295,6 +295,209 @@ Examples:
       ],
     },
     {
+      id: 'fund-2-ops',
+      title: 'Operators & Expressions',
+      duration: '25 min',
+      sections: [
+        {
+          type: 'text',
+          content: 'An expression is any piece of code that produces a value. Operators are the symbols that combine values into expressions: +, -, *, /, ===, &&, and many more. Mastering operators means understanding not just what they do, but which ones JavaScript uses automatically to convert types — a major source of both bugs and clever tricks.',
+        },
+        {
+          type: 'code',
+          language: 'javascript',
+          title: 'Arithmetic & Assignment Operators',
+          content: `// Basic arithmetic
+console.log(10 + 3);   // 13
+console.log(10 - 3);   // 7
+console.log(10 * 3);   // 30
+console.log(10 / 3);   // 3.333...
+console.log(10 % 3);   // 1  (remainder/modulo)
+console.log(10 ** 3);  // 1000 (exponent: 10 cubed)
+
+// Assignment operators — shorthand for updating variables
+let x = 10;
+x += 5;   // same as x = x + 5  → 15
+x -= 3;   // x = x - 3           → 12
+x *= 2;   // x = x * 2           → 24
+x /= 4;   // x = x / 4           → 6
+x **= 2;  // x = x ** 2          → 36
+x %= 10;  // x = x % 10          → 6
+
+// Increment / decrement
+let count = 0;
+count++;  // post-increment: returns 0, then count becomes 1
+++count;  // pre-increment: count becomes 2, returns 2
+count--;  // post-decrement: returns 2, then count becomes 1`,
+        },
+        {
+          type: 'code',
+          language: 'javascript',
+          title: 'Comparison Operators — == vs ===',
+          content: `// ALWAYS use === (strict equality) — checks value AND type
+console.log(5 === 5);      // true
+console.log(5 === "5");    // false — different types!
+console.log(5 !== "5");    // true
+
+// AVOID == (loose equality) — coerces types, causes surprises
+console.log(5 == "5");     // true  (string "5" converted to number)
+console.log(0 == false);   // true  (both are "falsy")
+console.log(null == undefined); // true (special exception)
+console.log([] == false);  // true  (empty array is falsy)
+
+// Relational comparisons
+console.log(10 > 5);    // true
+console.log(10 >= 10);  // true
+console.log("banana" > "apple"); // true (alphabetical comparison)`,
+        },
+        {
+          type: 'warning',
+          title: 'The == Trap',
+          content: 'Using == (double equals) in JavaScript performs type coercion — it converts values to the same type before comparing. This causes endless bugs: [] == false is true, 0 == "" is true, null == undefined is true. Always use === (triple equals) unless you specifically need loose comparison (which is very rare).',
+        },
+        {
+          type: 'code',
+          language: 'javascript',
+          title: 'Logical Operators & Short-Circuit Evaluation',
+          content: `// && (AND) — true if BOTH sides are true
+console.log(true && true);   // true
+console.log(true && false);  // false
+
+// || (OR) — true if EITHER side is true
+console.log(false || true);  // true
+console.log(false || false); // false
+
+// ! (NOT) — flips the boolean
+console.log(!true);   // false
+console.log(!0);      // true (0 is falsy)
+
+// Short-circuit evaluation — JS stops early when result is known
+const user = null;
+const name = user && user.name;   // null (stops at user, never reads .name)
+
+// ?? (nullish coalescing) — falls back ONLY for null/undefined
+const score = 0;
+console.log(score || 100);   // 100 (WRONG! 0 is falsy, treated as "no value")
+console.log(score ?? 100);   // 0   (correct! 0 is a valid value)
+
+// ?. (optional chaining) — safe access through possibly-null objects
+const profile = { city: 'NYC' };
+console.log(profile?.city);         // 'NYC'
+console.log(profile?.settings?.theme ?? 'dark'); // 'dark' (safe fallback)`,
+        },
+        {
+          type: 'tip',
+          title: 'Use ?? Instead of || for Default Values',
+          content: 'When providing a default value, ?? (nullish coalescing) is safer than ||. The || operator treats 0, "", and false as "missing". Use count ?? defaultCount so that 0 is kept as a valid value, not replaced by the default.',
+        },
+        {
+          type: 'keypoints',
+          title: 'Operator Essentials',
+          content: '',
+          items: [
+            'Always use === for equality — never == unless you explicitly need type coercion',
+            '% (modulo) gives the remainder: 7 % 3 = 1. Use n % 2 === 0 to check even/odd',
+            '?? only falls back on null/undefined — safer than || when 0 or "" are valid values',
+            '?. safely navigates nested properties without crashing on null/undefined',
+            'Short-circuit: && stops at first falsy value, || stops at first truthy value',
+            'Operator precedence: * and / before + and -; use parentheses when unsure',
+          ],
+        },
+      ],
+      exercises: [
+        {
+          id: 'fund-2-ex1',
+          type: 'coding',
+          title: 'Grade Calculator',
+          description: `Write a function getLetterGrade(score) that converts a numeric score (0–100) to a letter grade.
+
+Rules:
+• 90–100 → 'A'
+• 80–89  → 'B'
+• 70–79  → 'C'
+• 60–69  → 'D'
+• 0–59   → 'F'
+
+Examples:
+• getLetterGrade(95) → 'A'
+• getLetterGrade(83) → 'B'
+• getLetterGrade(55) → 'F'`,
+          starterCode: `function getLetterGrade(score) {
+  // Use comparison operators and if/else
+}`,
+          solution: `function getLetterGrade(score) {
+  if (score >= 90) return 'A';
+  if (score >= 80) return 'B';
+  if (score >= 70) return 'C';
+  if (score >= 60) return 'D';
+  return 'F';
+}`,
+          testCases: [
+            { input: [95], expected: 'A' },
+            { input: [83], expected: 'B' },
+            { input: [72], expected: 'C' },
+            { input: [61], expected: 'D' },
+            { input: [55], expected: 'F' },
+            { input: [100], expected: 'A' },
+          ],
+          hints: [
+            'Check from highest to lowest — once you return, no more checks run.',
+            'score >= 90 covers 90, 91, 92 ... all the way to 100.',
+          ],
+        },
+        {
+          id: 'fund-2-ex2',
+          type: 'coding',
+          title: 'Even or Odd',
+          description: `Write a function isEven(n) that returns true if n is even, false if odd.
+
+Use the modulo operator %. A number is even if n % 2 === 0.
+
+Examples:
+• isEven(4)  → true
+• isEven(7)  → false
+• isEven(0)  → true`,
+          starterCode: `function isEven(n) {
+  // Hint: use % (modulo)
+}`,
+          solution: `function isEven(n) {
+  return n % 2 === 0;
+}`,
+          testCases: [
+            { input: [4], expected: true },
+            { input: [7], expected: false },
+            { input: [0], expected: true },
+            { input: [1], expected: false },
+            { input: [100], expected: true },
+          ],
+          hints: [
+            'n % 2 gives the remainder when dividing by 2.',
+            'If the remainder is 0, the number is even.',
+          ],
+        },
+      ],
+      quiz: [
+        {
+          question: 'What is the result of 5 === "5" in JavaScript?',
+          options: ['true', 'false', 'NaN', 'TypeError'],
+          correct: 1,
+          explanation: '=== (strict equality) checks both value AND type. 5 is a number, "5" is a string — different types, so the result is false. == (loose equality) would return true due to type coercion.',
+        },
+        {
+          question: 'What does 0 ?? "default" evaluate to?',
+          options: ['"default"', '0', 'null', 'undefined'],
+          correct: 1,
+          explanation: '?? (nullish coalescing) only falls back when the left side is null or undefined. 0 is neither — it is a valid value — so 0 ?? "default" returns 0. Using 0 || "default" would wrongly return "default".',
+        },
+        {
+          question: 'What is 17 % 5?',
+          options: ['3', '2', '1', '4'],
+          correct: 1,
+          explanation: '% returns the remainder after division. 17 ÷ 5 = 3 with remainder 2. So 17 % 5 = 2.',
+        },
+      ],
+    },
+    {
       id: 'fund-2',
       title: 'Control Flow: Decisions & Branching',
       duration: '30 min',
@@ -838,6 +1041,221 @@ Examples:
       ],
     },
     {
+      id: 'fund-5-arr',
+      title: 'Arrays & Collections',
+      duration: '30 min',
+      sections: [
+        {
+          type: 'text',
+          content: 'Arrays are ordered lists that can hold any mix of values. They are the most fundamental data structure — you will use them in virtually every program you write. JavaScript arrays are dynamic (no fixed size), zero-indexed, and come packed with powerful built-in methods for transforming, searching, and combining data.',
+        },
+        {
+          type: 'code',
+          language: 'javascript',
+          title: 'Array Basics — Create, Access, Modify',
+          content: `// Creating arrays
+const fruits = ['apple', 'banana', 'cherry'];
+const matrix = [[1, 2], [3, 4]];  // 2D array
+
+// Accessing elements — zero-indexed
+console.log(fruits[0]);    // 'apple'
+console.log(fruits[2]);    // 'cherry'
+console.log(fruits[10]);   // undefined (no error)
+console.log(fruits.at(-1)); // 'cherry' — last element
+
+// Adding and removing
+fruits.push('date');      // add to end
+fruits.pop();             // remove from end → returns 'date'
+fruits.unshift('acai');   // add to beginning
+fruits.shift();           // remove from beginning → returns 'acai'
+console.log(fruits.length); // 3`,
+        },
+        {
+          type: 'code',
+          language: 'javascript',
+          title: 'Transforming Arrays — map, filter, reduce',
+          content: `const numbers = [1, 2, 3, 4, 5];
+
+// map() — transform each element, returns NEW array (original unchanged)
+const doubled = numbers.map(n => n * 2);
+console.log(doubled);  // [2, 4, 6, 8, 10]
+
+// filter() — keep elements that pass a test, returns NEW array
+const evens = numbers.filter(n => n % 2 === 0);
+console.log(evens);  // [2, 4]
+
+// reduce() — collapse to a single value
+const sum = numbers.reduce((acc, n) => acc + n, 0);
+console.log(sum);  // 15
+
+// Chaining — the real power of functional array methods
+const result = numbers
+  .filter(n => n % 2 !== 0)     // [1, 3, 5] odd numbers only
+  .map(n => n * n)               // [1, 9, 25] squared
+  .reduce((acc, n) => acc + n, 0); // 35 total
+console.log(result);  // 35`,
+        },
+        {
+          type: 'code',
+          language: 'javascript',
+          title: 'Searching, Slicing & Sorting',
+          content: `const scores = [45, 72, 88, 91, 34];
+
+// find() — first element matching condition
+const firstPass = scores.find(s => s >= 70);     // 72
+const passIdx  = scores.findIndex(s => s >= 70); // 1
+
+// some() and every()
+console.log(scores.some(s => s >= 90));   // true (at least one)
+console.log(scores.every(s => s >= 70));  // false (not all)
+
+// includes() for simple checks
+console.log(scores.includes(88)); // true
+
+// slice() — extract a portion, NON-mutating
+const top3 = scores.slice(1, 4);  // [72, 88, 91]
+const last2 = scores.slice(-2);   // [91, 34]
+
+// Sorting — ALWAYS pass a comparator for numbers!
+const nums = [10, 1, 5, 2];
+nums.sort();                  // [1, 10, 2, 5] WRONG — alphabetical
+nums.sort((a, b) => a - b);  // [1, 2, 5, 10] correct ascending
+nums.sort((a, b) => b - a);  // [10, 5, 2, 1] descending`,
+        },
+        {
+          type: 'code',
+          language: 'javascript',
+          title: 'Spread Operator & Destructuring',
+          content: `// Spread — copy or merge arrays safely
+const a = [1, 2, 3];
+const b = [4, 5, 6];
+const merged = [...a, ...b]; // [1, 2, 3, 4, 5, 6]
+const copy = [...a];         // independent copy (not a reference!)
+
+// Array destructuring — unpack values by position
+const [first, second, ...rest] = [10, 20, 30, 40, 50];
+console.log(first);   // 10
+console.log(second);  // 20
+console.log(rest);    // [30, 40, 50]
+
+// Useful patterns
+const [min, max] = [Math.min(...a), Math.max(...a)]; // 1, 3
+const unique = [...new Set([1, 2, 2, 3, 3, 3])];    // [1, 2, 3] remove duplicates
+
+// Array.from() — create array from any iterable
+const chars  = Array.from('hello');                       // ['h','e','l','l','o']
+const range  = Array.from({ length: 5 }, (_, i) => i + 1); // [1,2,3,4,5]`,
+        },
+        {
+          type: 'tip',
+          title: 'Non-Mutating vs Mutating Methods',
+          content: 'map(), filter(), slice(), and find() return NEW arrays/values and leave the original unchanged. push(), pop(), splice(), sort(), and reverse() MUTATE the original in place. Prefer non-mutating methods — they prevent accidental bugs when an array is shared across your code.',
+        },
+        {
+          type: 'keypoints',
+          title: 'Array Essentials',
+          content: '',
+          items: [
+            'Arrays are zero-indexed — first element is [0], last is [arr.length - 1], or use .at(-1)',
+            'map() transforms, filter() selects, reduce() collapses — the three most important array methods',
+            'find() returns the element; findIndex() returns its index; both return undefined/-1 if not found',
+            'slice() is safe (no mutation); splice() modifies the original — know the difference',
+            'Always use .sort((a, b) => a - b) for numeric sorting — default sort is alphabetical',
+            'Spread [...arr] makes a shallow copy; use Set to remove duplicates: [...new Set(arr)]',
+          ],
+        },
+      ],
+      exercises: [
+        {
+          id: 'fund-5-ex1',
+          type: 'coding',
+          title: 'Array Sum & Average',
+          description: `Write a function arrayStats(numbers) that returns an object with the sum and average of the array.
+
+Examples:
+• arrayStats([1, 2, 3, 4, 5]) → { sum: 15, average: 3 }
+• arrayStats([10, 20])        → { sum: 30, average: 15 }
+• arrayStats([7])             → { sum: 7, average: 7 }`,
+          starterCode: `function arrayStats(numbers) {
+  // Use reduce() for sum, then compute average
+}`,
+          solution: `function arrayStats(numbers) {
+  const sum = numbers.reduce((acc, n) => acc + n, 0);
+  const average = sum / numbers.length;
+  return { sum, average };
+}`,
+          testCases: [
+            { input: [[1, 2, 3, 4, 5]], expected: { sum: 15, average: 3 } },
+            { input: [[10, 20]], expected: { sum: 30, average: 15 } },
+            { input: [[7]], expected: { sum: 7, average: 7 } },
+          ],
+          hints: [
+            'Use numbers.reduce((acc, n) => acc + n, 0) to get the sum.',
+            'Average = sum / numbers.length.',
+            'Return an object: return { sum, average };',
+          ],
+        },
+        {
+          id: 'fund-5-ex2',
+          type: 'coding',
+          title: 'Filter Adults',
+          description: `Write a function filterAdults(people) that takes an array of objects with name and age, and returns a new array of just the names of people aged 18 or older.
+
+Example:
+• filterAdults([
+    { name: 'Alice', age: 25 },
+    { name: 'Bob', age: 16 },
+    { name: 'Charlie', age: 18 }
+  ]) → ['Alice', 'Charlie']`,
+          starterCode: `function filterAdults(people) {
+  // Chain filter() and map()
+}`,
+          solution: `function filterAdults(people) {
+  return people.filter(p => p.age >= 18).map(p => p.name);
+}`,
+          testCases: [
+            {
+              input: [[{ name: 'Alice', age: 25 }, { name: 'Bob', age: 16 }, { name: 'Charlie', age: 18 }]],
+              expected: ['Alice', 'Charlie'],
+            },
+            {
+              input: [[{ name: 'Dan', age: 12 }]],
+              expected: [],
+            },
+          ],
+          hints: [
+            'Use filter(p => p.age >= 18) to keep only adults.',
+            'Then chain .map(p => p.name) to extract just the names.',
+          ],
+        },
+      ],
+      quiz: [
+        {
+          question: 'What does [1, 2, 3].map(n => n * 2) return?',
+          options: ['[1, 2, 3]', '[2, 4, 6]', '6', 'undefined'],
+          correct: 1,
+          explanation: 'map() creates a new array by applying the callback to each element. 1→2, 2→4, 3→6 gives [2, 4, 6]. The original array is unchanged.',
+        },
+        {
+          question: 'Which method returns the FIRST element in an array that is greater than 10?',
+          options: ['filter()', 'find()', 'indexOf()', 'reduce()'],
+          correct: 1,
+          explanation: 'find() returns the first element that satisfies the condition and stops searching. filter() returns ALL matching elements. find() is the right choice when you only need the first match.',
+        },
+        {
+          question: 'What is wrong with [10, 1, 5, 2].sort()?',
+          options: [
+            'sort() does not exist on arrays',
+            'It sorts alphabetically by default, giving [1, 10, 2, 5] instead of [1, 2, 5, 10]',
+            'It throws an error for numbers',
+            'Nothing — it correctly returns [1, 2, 5, 10]',
+          ],
+          correct: 1,
+          explanation: "JavaScript's sort() converts elements to strings by default and sorts alphabetically. So 10 comes before 2 because '1' < '2'. For numeric sorting, always pass a comparator: .sort((a, b) => a - b).",
+        },
+      ],
+    },
+    {
       id: 'fund-4',
       title: 'Functions & Closures',
       duration: '35 min',
@@ -999,7 +1417,9 @@ Examples:
   };
 }`,
           testCases: [
-            { input: [2], expected: null, label: 'Skip - tested via returned fn' },
+            { input: [2], thenCall: [5], expected: 10, label: 'makeMultiplier(2)(5)' },
+            { input: [3], thenCall: [7], expected: 21, label: 'makeMultiplier(3)(7)' },
+            { input: [10], thenCall: [4], expected: 40, label: 'makeMultiplier(10)(4)' },
           ],
           hints: ['Return a function (not a value) from makeMultiplier.', 'The inner function closes over the factor variable.'],
         },
@@ -1032,7 +1452,8 @@ slowSquare(4) // returns cached 16 (fn not called again)`,
   };
 }`,
           testCases: [
-            { input: [], expected: null, label: 'Manually tested' },
+            { input: [(n: number) => n * n], thenCall: [4], expected: 16, label: 'memoize(square)(4)' },
+            { input: [(a: number, b: number) => a + b], thenCall: [2, 3], expected: 5, label: 'memoize(add)(2, 3)' },
           ],
           hints: ['Use JSON.stringify(args) as the cache key.', 'Check if key in cache before computing.', 'Store the result in cache[key] after computing.'],
         },
@@ -1063,7 +1484,9 @@ process(3) → ((3 * 2) + 10)^2 = 16^2 = 256`,
   };
 }`,
           testCases: [
-            { input: [], expected: null, label: 'Manual test' },
+            { input: [(x: number) => x * 2, (x: number) => x + 10, (x: number) => x * x], thenCall: [3], expected: 256, label: 'double → +10 → square' },
+            { input: [(x: number) => x + 1], thenCall: [41], expected: 42, label: 'Single function' },
+            { input: [], thenCall: [7], expected: 7, label: 'No functions returns the value unchanged' },
           ],
           hints: [
             'Use fns.reduce((acc, fn) => fn(acc), initialValue) to apply functions in sequence.',
@@ -1299,9 +1722,10 @@ console.log(tesla instanceof Vehicle);          // true`,
       ],
       exercises: [
         {
-          id: 'fund-5-ex1',
+          id: 'fund-5-oop-ex1',
           type: 'coding',
           title: 'Stack Data Structure',
+          entryFn: 'stackDemo',
           description: `Implement a Stack class in JavaScript with these methods:
 - push(item)    — add item to the top
 - pop()         — remove and return top item (return null if empty)
@@ -1309,7 +1733,8 @@ console.log(tesla instanceof Vehicle);          // true`,
 - isEmpty()     — return true if no items
 - size()        — return number of items
 
-A stack is Last In, First Out (LIFO) — like a stack of plates.`,
+A stack is Last In, First Out (LIFO) — like a stack of plates.
+The stackDemo function below is already written — the tests drive your class through it.`,
           starterCode: `class Stack {
   constructor() {
     this.items = [];
@@ -1334,6 +1759,18 @@ A stack is Last In, First Out (LIFO) — like a stack of plates.`,
   size() {
     // return number of items
   }
+}
+
+// Test driver (already complete — do not modify):
+// runs a list of operations and records each result.
+function stackDemo(ops) {
+  const s = new Stack();
+  const out = [];
+  for (const [op, val] of ops) {
+    if (op === 'push') s.push(val);
+    else out.push(s[op]());
+  }
+  return out;
 }`,
           solution: `class Stack {
   constructor() {
@@ -1344,13 +1781,20 @@ A stack is Last In, First Out (LIFO) — like a stack of plates.`,
   peek() { return this.items.length === 0 ? null : this.items[this.items.length - 1]; }
   isEmpty() { return this.items.length === 0; }
   size() { return this.items.length; }
+}
+
+function stackDemo(ops) {
+  const s = new Stack();
+  const out = [];
+  for (const [op, val] of ops) {
+    if (op === 'push') s.push(val);
+    else out.push(s[op]());
+  }
+  return out;
 }`,
           testCases: [
-            {
-              input: [],
-              expected: true,
-              label: 'Manual: push/pop/peek/isEmpty/size',
-            },
+            { input: [[['push', 1], ['push', 2], ['peek'], ['size'], ['pop'], ['pop'], ['isEmpty']]], expected: [2, 2, 2, 1, true], label: 'LIFO order' },
+            { input: [[['pop'], ['peek'], ['isEmpty']]], expected: [null, null, true], label: 'Empty stack returns null' },
           ],
           hints: [
             'Use an internal array this.items to store elements.',
@@ -1359,17 +1803,19 @@ A stack is Last In, First Out (LIFO) — like a stack of plates.`,
           ],
         },
         {
-          id: 'fund-5-ex2',
+          id: 'fund-5-oop-ex2',
           type: 'coding',
           title: 'Bank Account Class',
+          entryFn: 'accountDemo',
           description: `Implement a BankAccount class with:
 - constructor(owner, initialBalance = 0)
-- deposit(amount) — add to balance, return new balance. Reject amounts <= 0.
-- withdraw(amount) — subtract from balance, return new balance. Reject if amount > balance.
+- deposit(amount) — add to balance, return new balance. Throw an Error for amounts <= 0.
+- withdraw(amount) — subtract from balance, return new balance. Throw an Error if amount > balance.
 - getBalance() — return current balance
 - getOwner() — return owner name
 
-The _balance should NOT be directly accessible (keep it internal).`,
+The _balance should NOT be directly accessible (keep it internal).
+The accountDemo driver below is already complete — the tests drive your class through it.`,
           starterCode: `class BankAccount {
   constructor(owner, initialBalance = 0) {
     // initialize owner and balance
@@ -1386,6 +1832,19 @@ The _balance should NOT be directly accessible (keep it internal).`,
   getBalance() { }
 
   getOwner() { }
+}
+
+// Test driver (already complete — do not modify):
+function accountDemo(owner, initialBalance, depositAmt, withdrawAmt) {
+  const acct = new BankAccount(owner, initialBalance);
+  acct.deposit(depositAmt);
+  let error = null;
+  try {
+    acct.withdraw(withdrawAmt);
+  } catch (e) {
+    error = 'rejected';
+  }
+  return { owner: acct.getOwner(), balance: acct.getBalance(), error };
 }`,
           solution: `class BankAccount {
   constructor(owner, initialBalance = 0) {
@@ -1404,9 +1863,22 @@ The _balance should NOT be directly accessible (keep it internal).`,
   }
   getBalance() { return this._balance; }
   getOwner() { return this._owner; }
+}
+
+function accountDemo(owner, initialBalance, depositAmt, withdrawAmt) {
+  const acct = new BankAccount(owner, initialBalance);
+  acct.deposit(depositAmt);
+  let error = null;
+  try {
+    acct.withdraw(withdrawAmt);
+  } catch (e) {
+    error = 'rejected';
+  }
+  return { owner: acct.getOwner(), balance: acct.getBalance(), error };
 }`,
           testCases: [
-            { input: [], expected: null, label: 'Manual class test' },
+            { input: ['Fanny', 100, 50, 30], expected: { owner: 'Fanny', balance: 120, error: null }, label: 'Normal deposit + withdraw' },
+            { input: ['Alex', 10, 5, 500], expected: { owner: 'Alex', balance: 15, error: 'rejected' }, label: 'Overdraw is rejected' },
           ],
           hints: [
             'Store balance in this._balance (convention for "private").',
@@ -1437,6 +1909,735 @@ The _balance should NOT be directly accessible (keep it internal).`,
           ],
           correct: 1,
           explanation: 'Encapsulation bundles related data and behavior into one unit (a class), and restricts direct access to internal state. You interact through a controlled interface (methods), not raw properties.',
+        },
+      ],
+    },
+    {
+      id: 'fund-8-err',
+      title: 'Error Handling & Debugging',
+      duration: '30 min',
+      sections: [
+        {
+          type: 'text',
+          content: 'Errors are not failures — they are information. Every bug you encounter is your program telling you something about how it actually works vs how you thought it worked. Learning to read error messages, use the debugger, and write defensive code is what separates beginners from professional developers.',
+        },
+        {
+          type: 'code',
+          language: 'javascript',
+          title: 'Error Types — What the Message Means',
+          content: `// SyntaxError — invalid code that can't be parsed
+// const x = ;  // SyntaxError: Unexpected token
+
+// ReferenceError — using a variable that doesn't exist
+// console.log(foo);  // ReferenceError: foo is not defined
+
+// TypeError — wrong type for an operation
+// null.toString();  // TypeError: Cannot read properties of null
+
+// RangeError — value out of allowed range
+// new Array(-1);  // RangeError: Invalid array length
+
+// Custom Error — throw your own
+throw new Error('User not found');
+// Error: User not found
+// Stack trace shows exactly where it happened`,
+        },
+        {
+          type: 'code',
+          language: 'javascript',
+          title: 'try / catch / finally',
+          content: `// Basic pattern
+try {
+  const data = JSON.parse('invalid json {{{');  // will throw
+  console.log(data);
+} catch (err) {
+  console.error('Parse failed:', err.message);  // handle it
+} finally {
+  console.log('This always runs — cleanup code goes here');
+}
+
+// Throwing custom errors
+function divide(a, b) {
+  if (b === 0) throw new Error('Cannot divide by zero');
+  return a / b;
+}
+
+try {
+  console.log(divide(10, 2));  // 5
+  console.log(divide(10, 0));  // throws!
+} catch (err) {
+  console.error(err.message);  // 'Cannot divide by zero'
+}
+
+// Async error handling
+async function fetchUser(id) {
+  try {
+    const res = await fetch('/api/users/' + id);
+    if (!res.ok) throw new Error('User not found: ' + res.status);
+    return await res.json();
+  } catch (err) {
+    console.error('fetchUser failed:', err.message);
+    return null;
+  }
+}`,
+        },
+        {
+          type: 'code',
+          language: 'javascript',
+          title: 'Debugging Techniques',
+          content: `// 1. console.log — the classic
+console.log('value:', myVar);        // print a value
+console.log({ a, b, c });           // object shorthand — shows names too
+console.table(arrayOfObjects);      // pretty table view
+console.error('red error message');
+console.warn('yellow warning');
+
+// 2. Check intermediate values
+function sumSquares(nums) {
+  console.log('input:', nums);
+  const squared = nums.map(n => n * n);
+  console.log('squared:', squared);
+  const total = squared.reduce((a, b) => a + b, 0);
+  console.log('total:', total);
+  return total;
+}
+
+// 3. Defensive assertions
+function getUser(id) {
+  if (typeof id !== 'number') throw new TypeError('id must be a number, got: ' + typeof id);
+  if (id <= 0) throw new RangeError('id must be positive');
+  // ... rest of function
+}
+
+// 4. Browser DevTools: Sources tab → click line number → set breakpoint
+// Execution will pause there and you can inspect all variables`,
+        },
+        {
+          type: 'tip',
+          title: 'Read the Stack Trace',
+          content: 'When an error appears in the console, do not panic. Read it top to bottom: the first line is the error message (what went wrong), the lines below are the stack trace (where it happened, from innermost to outermost function call). Click the file:line link in the DevTools console to jump directly to the broken line.',
+        },
+        {
+          type: 'warning',
+          title: 'Avoid Silent Failures',
+          content: 'Never use a catch block that silently swallows errors: catch (err) { } with no body. You will never know something went wrong. At minimum log the error: catch (err) { console.error(err); }. Silent failures are the hardest bugs to find because the program appears to work but produces wrong results.',
+        },
+        {
+          type: 'keypoints',
+          title: 'Error Handling Essentials',
+          content: '',
+          items: [
+            'Use try/catch to handle errors you expect — network failures, bad input, missing data',
+            'The finally block always runs — use it for cleanup (closing files, hiding loaders)',
+            'throw new Error("message") lets you create your own descriptive errors',
+            'Read error messages top to bottom: type → message → stack trace → your file',
+            'console.log({ a, b }) shows the variable name alongside the value — more useful than console.log(a)',
+            'Never silently swallow errors in an empty catch block — always log at minimum',
+          ],
+        },
+      ],
+      exercises: [
+        {
+          id: 'fund-8-ex1',
+          type: 'coding',
+          title: 'Safe Division',
+          description: `Write a function safeDivide(a, b) that divides a by b. If b is 0, return null instead of throwing an error.
+
+Examples:
+• safeDivide(10, 2)  → 5
+• safeDivide(7, 0)   → null
+• safeDivide(9, 3)   → 3`,
+          starterCode: `function safeDivide(a, b) {
+  // Handle the division by zero case
+}`,
+          solution: `function safeDivide(a, b) {
+  if (b === 0) return null;
+  return a / b;
+}`,
+          testCases: [
+            { input: [10, 2], expected: 5 },
+            { input: [7, 0], expected: null },
+            { input: [9, 3], expected: 3 },
+            { input: [0, 5], expected: 0 },
+          ],
+          hints: [
+            'Check if b === 0 before dividing.',
+            'Return null for the error case, otherwise return a / b.',
+          ],
+        },
+        {
+          id: 'fund-8-ex2',
+          type: 'coding',
+          title: 'Safe JSON Parse',
+          description: `Write a function safeParseJSON(str) that parses a JSON string and returns the result. If the string is invalid JSON, return null instead of crashing.
+
+Examples:
+• safeParseJSON('{"name":"Fanny"}') → { name: 'Fanny' }
+• safeParseJSON('[1,2,3]')          → [1, 2, 3]
+• safeParseJSON('not json')         → null`,
+          starterCode: `function safeParseJSON(str) {
+  // Use try/catch around JSON.parse
+}`,
+          solution: `function safeParseJSON(str) {
+  try {
+    return JSON.parse(str);
+  } catch (err) {
+    return null;
+  }
+}`,
+          testCases: [
+            { input: ['{"name":"Fanny"}'], expected: { name: 'Fanny' } },
+            { input: ['[1,2,3]'], expected: [1, 2, 3] },
+            { input: ['not json'], expected: null },
+            { input: [''], expected: null },
+          ],
+          hints: [
+            'Wrap JSON.parse(str) in a try block.',
+            'In the catch block, return null.',
+          ],
+        },
+      ],
+      quiz: [
+        {
+          question: 'What kind of error do you get when you access a property on null?',
+          options: ['SyntaxError', 'TypeError', 'RangeError', 'ReferenceError'],
+          correct: 1,
+          explanation: 'TypeError occurs when an operation is performed on a value of the wrong type. null has no properties, so accessing null.anything throws "TypeError: Cannot read properties of null".',
+        },
+        {
+          question: 'When does the finally block run?',
+          options: [
+            'Only when there is no error',
+            'Only when there is an error',
+            'Always — whether an error occurred or not',
+            'Only when you explicitly call it',
+          ],
+          correct: 2,
+          explanation: 'finally always executes after the try and catch blocks, regardless of whether an error occurred. It is used for cleanup code that must run no matter what (closing connections, hiding loading spinners, etc.).',
+        },
+        {
+          question: 'What is wrong with: try { doSomething(); } catch (err) { }',
+          options: [
+            'Syntax is incorrect',
+            'catch must rethrow the error',
+            'The empty catch silently swallows the error — you will never know it happened',
+            'try/catch cannot wrap function calls',
+          ],
+          correct: 2,
+          explanation: 'An empty catch block is an anti-pattern. The error is swallowed silently and the program continues as if nothing went wrong — producing wrong results with no clue why. Always at least log the error: catch (err) { console.error(err); }',
+        },
+      ],
+    },
+    {
+      id: 'fund-9-mem',
+      title: 'Memory & How Computers Work',
+      duration: '30 min',
+      sections: [
+        {
+          type: 'text',
+          content: 'Every program you write runs on real hardware — a CPU executing instructions, memory holding values, and a call stack tracking where you are. Understanding this mental model makes you a dramatically better programmer. You will immediately understand why certain bugs happen, why performance matters, and what "garbage collection" means when you read about it.',
+        },
+        {
+          type: 'code',
+          language: 'javascript',
+          title: 'Stack vs Heap — Where Values Live',
+          content: `// STACK — small, fast, automatically managed
+// Primitive values (numbers, booleans, strings) live here
+// Each function call gets a "stack frame" with its local variables
+
+function add(a, b) {   // a and b are on the stack
+  const result = a + b; // result is on the stack
+  return result;
+}
+// When add() returns, its stack frame is destroyed — all locals gone
+
+// HEAP — large, dynamic, managed by garbage collector
+// Objects and arrays live here — referenced by pointers on the stack
+
+const user = { name: 'Fanny', age: 25 }; // object is on the heap
+// 'user' variable on the stack holds a REFERENCE (pointer) to the heap
+
+const arr = [1, 2, 3];  // array on the heap
+const copy = arr;        // copy holds the SAME reference (same heap address)
+copy.push(4);
+console.log(arr); // [1, 2, 3, 4] — same array! both point to it`,
+        },
+        {
+          type: 'code',
+          language: 'javascript',
+          title: 'The Call Stack — Function Execution Order',
+          content: `// The call stack is a LIFO (last in, first out) structure
+// Every function call pushes a frame; every return pops it
+
+function greet(name) {
+  const msg = 'Hello, ' + name;  // frame 3 — pushed
+  return msg;                     // frame 3 — popped
+}
+
+function welcome(user) {
+  const greeting = greet(user.name); // frame 2 — pushed, calls greet
+  console.log(greeting);             // runs after greet returns
+}                                    // frame 2 — popped
+
+welcome({ name: 'Fanny' });          // frame 1 — pushed
+// After all returns, call stack is empty again
+
+// Stack overflow — too many nested calls (usually infinite recursion)
+function infinite() {
+  return infinite(); // keeps pushing frames until stack runs out
+}
+// RangeError: Maximum call stack size exceeded`,
+        },
+        {
+          type: 'code',
+          language: 'javascript',
+          title: 'Garbage Collection & Memory Leaks',
+          content: `// JavaScript automatically frees memory that is no longer reachable
+// This is called garbage collection (GC)
+
+let data = { users: [1, 2, 3, 4, 5] };  // heap memory allocated
+data = null;  // data is now unreachable → GC will free it
+
+// Memory leak — keeping references longer than needed
+const cache = {};
+function processUser(id) {
+  cache[id] = loadHeavyData(id); // grows forever if IDs keep increasing!
+}
+// Fix: use a Map with a max size, or delete old entries
+
+// Event listener leak — common in web apps
+function setup() {
+  const button = document.getElementById('btn');
+  button.addEventListener('click', heavyHandler); // memory held!
+  // Fix: remove the listener when component is destroyed:
+  // button.removeEventListener('click', heavyHandler);
+}
+
+// Closures can hold references longer than expected
+function makeCounter() {
+  let count = 0;            // this memory stays alive as long as
+  return () => ++count;     // the returned function exists (closure!)
+}`,
+        },
+        {
+          type: 'code',
+          language: 'javascript',
+          title: 'Binary & How Data Is Stored',
+          content: `// Computers store EVERYTHING as binary (0s and 1s)
+// 1 bit = 0 or 1.  8 bits = 1 byte.  1024 bytes = 1 KB
+
+// Binary to decimal
+// 1010 in binary = 1×8 + 0×4 + 1×2 + 0×1 = 10 in decimal
+// 1111 in binary = 8+4+2+1 = 15
+
+// JavaScript integer to binary string
+console.log((10).toString(2));  // "1010"
+console.log((255).toString(2)); // "11111111" — one byte, all 1s
+
+// Bitwise operators (rarely used but good to know exist)
+console.log(5 & 3);   // AND:  0101 & 0011 = 0001 = 1
+console.log(5 | 3);   // OR:   0101 | 0011 = 0111 = 7
+console.log(5 ^ 3);   // XOR:  0101 ^ 0011 = 0110 = 6
+console.log(~5);       // NOT:  flips all bits = -6
+
+// Characters are stored as numbers (ASCII / Unicode)
+console.log('A'.charCodeAt(0)); // 65
+console.log(String.fromCharCode(65)); // 'A'`,
+        },
+        {
+          type: 'tip',
+          title: 'Mental Model: Variables Are Labels, Not Boxes',
+          content: 'A variable does not "contain" a value — it is a label pointing to where the value lives in memory. Primitives are small enough that copying them is cheap (the label points to a copy). Objects are too large to copy constantly, so the label points to the same shared object on the heap. This is why obj1 = obj2 does not give you two independent objects.',
+        },
+        {
+          type: 'keypoints',
+          title: 'Memory & Execution Essentials',
+          content: '',
+          items: [
+            'Stack: holds primitive values and function call frames — fast, automatically freed on return',
+            'Heap: holds objects and arrays — manual lifetime managed by garbage collector',
+            'Variables for objects hold REFERENCES (memory addresses), not copies of the data',
+            'Call stack: last in, first out — deep recursion without a base case causes stack overflow',
+            'Garbage collector frees memory that has no more references pointing to it',
+            'Memory leaks happen when you hold references longer than needed (caches, event listeners, closures)',
+          ],
+        },
+      ],
+      exercises: [
+        {
+          id: 'fund-9-ex1',
+          type: 'coding',
+          title: 'Decimal to Binary',
+          description: `Write a function decimalToBinary(n) that converts a non-negative integer to its binary string representation.
+
+Examples:
+• decimalToBinary(0)  → '0'
+• decimalToBinary(10) → '1010'
+• decimalToBinary(255)→ '11111111'`,
+          starterCode: `function decimalToBinary(n) {
+  // Hint: n.toString(2) converts to binary string
+}`,
+          solution: `function decimalToBinary(n) {
+  if (n === 0) return '0';
+  return n.toString(2);
+}`,
+          testCases: [
+            { input: [0], expected: '0' },
+            { input: [10], expected: '1010' },
+            { input: [255], expected: '11111111' },
+            { input: [1], expected: '1' },
+            { input: [8], expected: '1000' },
+          ],
+          hints: [
+            'JavaScript numbers have a .toString(base) method.',
+            'n.toString(2) converts to base-2 (binary) as a string.',
+            'Handle 0 specially — toString(2) works but confirm expected output.',
+          ],
+        },
+        {
+          id: 'fund-9-ex2',
+          type: 'coding',
+          title: 'Count References',
+          description: `Write a function countShared(arr) that takes an array of objects and returns how many pairs of elements share the same reference (i.e., are the same object in memory using ===).
+
+For simplicity: check if arr[0] === arr[1], arr[0] === arr[2], arr[1] === arr[2], etc. Return the count of pairs that are identical references.
+
+Examples:
+const obj = { x: 1 };
+• countShared([obj, obj, {}])  → 1  (arr[0] and arr[1] are the same object)
+• countShared([obj, {}, {}])   → 0  (no two are the same reference)`,
+          starterCode: `function countShared(arr) {
+  let count = 0;
+  // Check every pair with ===
+  for (let i = 0; i < arr.length; i++) {
+    for (let j = i + 1; j < arr.length; j++) {
+      // your code here
+    }
+  }
+  return count;
+}`,
+          solution: `function countShared(arr) {
+  let count = 0;
+  for (let i = 0; i < arr.length; i++) {
+    for (let j = i + 1; j < arr.length; j++) {
+      if (arr[i] === arr[j]) count++;
+    }
+  }
+  return count;
+}`,
+          testCases: [
+            { input: [[{ x: 1 }, { x: 1 }, { x: 1 }]], expected: 0 },
+          ],
+          hints: [
+            '=== on objects checks if they are the SAME object in memory, not if they look the same.',
+            'Two objects with the same properties are NOT === unless they are literally the same object.',
+          ],
+        },
+      ],
+      quiz: [
+        {
+          question: 'Where do objects and arrays live in memory?',
+          options: ['Stack', 'Heap', 'CPU registers', 'ROM'],
+          correct: 1,
+          explanation: 'Objects and arrays live in the heap — a large memory region managed by the garbage collector. The variable on the stack holds only a reference (pointer) to the actual data in the heap.',
+        },
+        {
+          question: 'What causes a "Maximum call stack size exceeded" error?',
+          options: [
+            'An array that is too large',
+            'Infinite recursion — a function calling itself with no base case',
+            'Too many variables declared',
+            'Using var instead of let',
+          ],
+          correct: 1,
+          explanation: 'Each function call pushes a frame onto the call stack. Infinite recursion (a function that keeps calling itself) pushes frames indefinitely until the stack runs out of space, causing a RangeError.',
+        },
+        {
+          question: 'What is binary for the decimal number 8?',
+          options: ['1010', '1001', '1000', '0111'],
+          correct: 2,
+          explanation: '8 in binary is 1000. In binary: 8 = 1×2³ + 0×2² + 0×2¹ + 0×2⁰ = 8. Powers of 2 in binary always look like 1 followed by zeros.',
+        },
+      ],
+    },
+    {
+      id: 'fund-10-final',
+      title: 'Final Project & Assessment',
+      duration: '45 min',
+      sections: [
+        {
+          type: 'text',
+          content: 'You have covered all the core building blocks of programming: variables, operators, control flow, loops, arrays, functions, OOP, error handling, and how computers store and execute code. This final lesson brings everything together. You will build a complete mini-application from scratch and take a cumulative assessment spanning all topics.',
+        },
+        {
+          type: 'text',
+          content: 'The capstone project below is a Student Grade Tracker — a small but complete program that uses every concept you have learned. It manages a list of students, calculates statistics, handles edge cases, and uses object-oriented design. Build it step by step: get each feature working before moving to the next.',
+        },
+        {
+          type: 'code',
+          language: 'javascript',
+          title: 'Capstone Project: Student Grade Tracker',
+          content: `class GradeTracker {
+  constructor() {
+    this.students = [];  // [{ name, scores: [] }]
+  }
+
+  // Add a student
+  addStudent(name) {
+    if (typeof name !== 'string' || name.trim() === '') {
+      throw new Error('Student name must be a non-empty string');
+    }
+    if (this.students.find(s => s.name === name)) {
+      throw new Error(\`Student "\${name}" already exists\`);
+    }
+    this.students.push({ name, scores: [] });
+  }
+
+  // Add a score for a student
+  addScore(name, score) {
+    if (typeof score !== 'number' || score < 0 || score > 100) {
+      throw new Error('Score must be a number between 0 and 100');
+    }
+    const student = this.students.find(s => s.name === name);
+    if (!student) throw new Error(\`Student "\${name}" not found\`);
+    student.scores.push(score);
+  }
+
+  // Get average for one student
+  getAverage(name) {
+    const student = this.students.find(s => s.name === name);
+    if (!student) throw new Error(\`Student "\${name}" not found\`);
+    if (student.scores.length === 0) return null;
+    const sum = student.scores.reduce((acc, s) => acc + s, 0);
+    return sum / student.scores.length;
+  }
+
+  // Get letter grade from average
+  getLetterGrade(name) {
+    const avg = this.getAverage(name);
+    if (avg === null) return 'N/A';
+    if (avg >= 90) return 'A';
+    if (avg >= 80) return 'B';
+    if (avg >= 70) return 'C';
+    if (avg >= 60) return 'D';
+    return 'F';
+  }
+
+  // Get class report — sorted by average descending
+  getReport() {
+    return this.students
+      .filter(s => s.scores.length > 0)
+      .map(s => ({
+        name: s.name,
+        average: this.getAverage(s.name),
+        grade: this.getLetterGrade(s.name),
+      }))
+      .sort((a, b) => b.average - a.average);
+  }
+}
+
+// Usage
+const tracker = new GradeTracker();
+tracker.addStudent('Alice');
+tracker.addStudent('Bob');
+tracker.addStudent('Charlie');
+
+tracker.addScore('Alice', 95);
+tracker.addScore('Alice', 88);
+tracker.addScore('Bob', 72);
+tracker.addScore('Bob', 65);
+tracker.addScore('Charlie', 100);
+tracker.addScore('Charlie', 95);
+
+console.log(tracker.getReport());
+// [
+//   { name: 'Charlie', average: 97.5, grade: 'A' },
+//   { name: 'Alice',   average: 91.5, grade: 'A' },
+//   { name: 'Bob',     average: 68.5, grade: 'D' },
+// ]`,
+        },
+        {
+          type: 'tip',
+          title: 'How to Approach a Project Like This',
+          content: 'Break it into small pieces. Write addStudent() and test it before touching addScore(). Get addScore() working before writing getAverage(). Each piece should work in isolation before you connect them. This is the core skill of software engineering: decomposing a complex problem into small, testable units.',
+        },
+        {
+          type: 'keypoints',
+          title: 'What You Have Learned',
+          content: '',
+          items: [
+            'Variables & types: primitives vs references, const/let, type coercion',
+            'Operators: ===, %, ??, ?., short-circuit evaluation',
+            'Control flow: if/else, switch, ternary — branching based on conditions',
+            'Loops: for, while, forEach — repeating actions over collections',
+            'Arrays: map, filter, reduce, find, sort — the functional toolkit',
+            'Functions & closures: first-class functions, scope, the closure memory trick',
+            'OOP: classes, constructors, methods, inheritance, encapsulation',
+            'Error handling: try/catch/finally, custom errors, debugging techniques',
+            'Memory: stack vs heap, call stack, garbage collection, binary representation',
+          ],
+        },
+      ],
+      exercises: [
+        {
+          id: 'fund-10-ex1',
+          type: 'coding',
+          title: 'Build a Shopping Cart',
+          entryFn: 'cartDemo',
+          description: `Write a ShoppingCart class that manages a list of items. The cartDemo driver at the bottom is already complete — the tests drive your class through it.
+
+Requirements:
+- addItem(name, price, qty) — add or update an item
+- removeItem(name) — remove an item by name
+- getTotal() — return the sum of price × qty for all items
+- getItemCount() — return the total quantity of all items
+
+Example usage:
+const cart = new ShoppingCart();
+cart.addItem('Apple', 0.5, 3);    // 3 apples at $0.50 each
+cart.addItem('Bread', 2.99, 1);
+cart.getTotal()     → 4.49
+cart.getItemCount() → 4
+cart.removeItem('Apple');
+cart.getTotal()     → 2.99`,
+          starterCode: `class ShoppingCart {
+  constructor() {
+    this.items = [];  // [{ name, price, qty }]
+  }
+
+  addItem(name, price, qty) {
+    // Add item or update qty if it already exists
+  }
+
+  removeItem(name) {
+    // Remove the item with this name
+  }
+
+  getTotal() {
+    // Return sum of price * qty for all items
+  }
+
+  getItemCount() {
+    // Return total quantity of all items
+  }
+}
+
+// Test driver (already complete — do not modify):
+function cartDemo(adds, removeName) {
+  const cart = new ShoppingCart();
+  for (const [name, price, qty] of adds) cart.addItem(name, price, qty);
+  if (removeName) cart.removeItem(removeName);
+  return { total: cart.getTotal(), count: cart.getItemCount() };
+}`,
+          solution: `class ShoppingCart {
+  constructor() {
+    this.items = [];
+  }
+
+  addItem(name, price, qty) {
+    const existing = this.items.find(i => i.name === name);
+    if (existing) {
+      existing.qty += qty;
+    } else {
+      this.items.push({ name, price, qty });
+    }
+  }
+
+  removeItem(name) {
+    this.items = this.items.filter(i => i.name !== name);
+  }
+
+  getTotal() {
+    return this.items.reduce((sum, i) => sum + i.price * i.qty, 0);
+  }
+
+  getItemCount() {
+    return this.items.reduce((sum, i) => sum + i.qty, 0);
+  }
+}
+
+function cartDemo(adds, removeName) {
+  const cart = new ShoppingCart();
+  for (const [name, price, qty] of adds) cart.addItem(name, price, qty);
+  if (removeName) cart.removeItem(removeName);
+  return { total: cart.getTotal(), count: cart.getItemCount() };
+}`,
+          testCases: [
+            { input: [[['Apple', 0.5, 4], ['Bread', 2.99, 1]], null], expected: { total: 4.99, count: 5 }, label: 'Add two items' },
+            { input: [[['Apple', 0.5, 2], ['Apple', 0.5, 3]], null], expected: { total: 2.5, count: 5 }, label: 'Adding same item merges qty' },
+            { input: [[['Apple', 0.5, 4], ['Bread', 2.99, 1]], 'Apple'], expected: { total: 2.99, count: 1 }, label: 'Remove an item' },
+          ],
+          hints: [
+            'Use find() in addItem to check if the item already exists.',
+            'In removeItem, reassign this.items = this.items.filter(...)',
+            'getTotal uses reduce: sum + item.price * item.qty',
+          ],
+        },
+        {
+          id: 'fund-10-ex2',
+          type: 'coding',
+          title: 'Word Frequency Counter',
+          description: `Write a function wordFrequency(text) that counts how many times each word appears in a string (case-insensitive). Return an object mapping word → count.
+
+Examples:
+• wordFrequency("the cat sat on the mat") → { the: 2, cat: 1, sat: 1, on: 1, mat: 1 }
+• wordFrequency("Hello hello HELLO")      → { hello: 3 }`,
+          starterCode: `function wordFrequency(text) {
+  // 1. Split into words, lowercase each
+  // 2. Count occurrences using an object
+}`,
+          solution: `function wordFrequency(text) {
+  const words = text.toLowerCase().split(' ');
+  const freq = {};
+  for (const word of words) {
+    if (word) freq[word] = (freq[word] ?? 0) + 1;
+  }
+  return freq;
+}`,
+          testCases: [
+            { input: ['the cat sat on the mat'], expected: { the: 2, cat: 1, sat: 1, on: 1, mat: 1 } },
+            { input: ['Hello hello HELLO'], expected: { hello: 3 } },
+          ],
+          hints: [
+            'text.toLowerCase().split(" ") gives you an array of lowercase words.',
+            'Use an object as a map: freq[word] = (freq[word] ?? 0) + 1',
+            '?? 0 means "if this key does not exist yet, start at 0"',
+          ],
+        },
+      ],
+      quiz: [
+        {
+          question: 'You have an array of 1000 student scores. You need the average of the top 10. What is the most readable approach?',
+          options: [
+            'Write a manual loop to find the top 10 and sum them',
+            'scores.sort((a, b) => b - a).slice(0, 10).reduce((s, n) => s + n, 0) / 10',
+            'Use a database query',
+            'Nested for loops',
+          ],
+          correct: 1,
+          explanation: 'Chaining sort (descending) → slice (first 10) → reduce (sum) → divide by 10 is concise, readable, and composable. This is the functional style: each step has one clear responsibility.',
+        },
+        {
+          question: 'What concept explains why two variables pointing to the same object both change when you mutate through one of them?',
+          options: [
+            'Pass by value',
+            'Garbage collection',
+            'Pass by reference — both variables hold the same memory address',
+            'Closure',
+          ],
+          correct: 2,
+          explanation: 'Objects are passed and assigned by reference. Both variables hold the same memory address (pointer to the heap). Mutating the object through either variable changes the same underlying data, so both see the change.',
+        },
+        {
+          question: 'Which of these is the BEST practice when a function receives unexpected input?',
+          options: [
+            'Return undefined silently',
+            'Crash immediately with no message',
+            'Throw a descriptive Error with context about what was wrong',
+            'Log a message and continue with undefined',
+          ],
+          correct: 2,
+          explanation: 'Throwing a descriptive error (throw new Error("expected number, got: " + typeof x)) makes bugs immediately visible with a clear message and stack trace. Silent returns or ignoring bad input leads to mysterious failures far from the actual source of the bug.',
         },
       ],
     },

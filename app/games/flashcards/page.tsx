@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { topics } from '@/lib/data/topics';
 
 interface Card {
   front: string;
@@ -70,6 +69,62 @@ const decks: { label: string; icon: string; cards: Card[] }[] = [
       { front: 'f-strings', back: 'f"Hello, {name}!" — the modern way to format strings in Python 3.6+. Faster and more readable than .format().', topic: 'Python' },
       { front: '*args and **kwargs', back: '*args: variable number of positional arguments (tuple). **kwargs: variable number of keyword arguments (dict).', topic: 'Python' },
       { front: 'with statement', back: 'with open("file.txt") as f: — context manager that automatically handles cleanup (closing files, releasing locks) even if an exception occurs.', topic: 'Python' },
+    ],
+  },
+  {
+    label: 'JavaScript Essentials',
+    icon: '⚡',
+    cards: [
+      { front: '== vs ===', back: '== coerces types before comparing ("5" == 5 is true). === compares type AND value ("5" === 5 is false). Always use === unless you have a specific reason.', topic: 'JavaScript' },
+      { front: 'Closure', back: 'A function that remembers variables from its outer scope even after the outer function returned. Enables private state, factories, and React hooks.', topic: 'JavaScript' },
+      { front: 'null vs undefined', back: 'undefined = a variable exists but has no value assigned. null = an intentional "no value" set by the programmer. typeof null is "object" (a famous language bug).', topic: 'JavaScript' },
+      { front: '?? vs ||', back: '?? (nullish coalescing) falls back only for null/undefined. || falls back for ANY falsy value — including 0 and "", which are often valid! count ?? 10 keeps 0; count || 10 loses it.', topic: 'JavaScript' },
+      { front: 'Event loop order', back: 'Synchronous code first → all microtasks (Promise .then callbacks) → one macrotask (setTimeout). That\'s why Promise callbacks always beat setTimeout(fn, 0).', topic: 'JavaScript' },
+      { front: 'Arrow function this', back: 'Arrow functions have NO own this — they inherit it from the enclosing scope at definition time. Perfect for callbacks; wrong for object methods that need this.', topic: 'JavaScript' },
+      { front: 'map / filter / reduce', back: 'map transforms each element (same length). filter keeps matching elements. reduce boils the array down to one value (sum, object, anything).', topic: 'JavaScript' },
+      { front: 'Hoisting', back: 'Declarations move to the top of their scope before execution. function declarations are fully hoisted (callable early); let/const are hoisted but unusable until their line (temporal dead zone).', topic: 'JavaScript' },
+    ],
+  },
+  {
+    label: 'Git Commands',
+    icon: '🌿',
+    cards: [
+      { front: 'git status / git log', back: 'status: what changed and what\'s staged. log --oneline: compact commit history. Your two most-used inspection commands.', topic: 'Git' },
+      { front: 'git add → commit → push', back: 'add stages changes, commit snapshots them locally with a message, push uploads commits to the remote (GitHub). The core loop of every workday.', topic: 'Git' },
+      { front: 'git branch / checkout -b', back: 'branch lists branches. checkout -b feature-x (or switch -c) creates AND switches to a new branch. Never work directly on main.', topic: 'Git' },
+      { front: 'git merge vs rebase', back: 'merge: combines branches with a merge commit, preserves history shape. rebase: replays your commits on top of the target for a linear history. Golden rule: never rebase shared/pushed branches.', topic: 'Git' },
+      { front: 'git pull', back: 'fetch + merge in one step: downloads remote commits and merges them into your branch. git pull --rebase replays your local commits on top instead.', topic: 'Git' },
+      { front: 'git stash', back: 'Shelves uncommitted changes so you can switch branches with a clean tree. git stash pop brings them back.', topic: 'Git' },
+      { front: 'git reset vs revert', back: 'reset moves the branch pointer (rewrites history — dangerous if pushed). revert creates a NEW commit that undoes an old one — safe on shared branches.', topic: 'Git' },
+      { front: 'git diff', back: 'Shows unstaged changes. git diff --staged shows what will go into the next commit. git diff main..feature compares branches.', topic: 'Git' },
+    ],
+  },
+  {
+    label: 'SQL Essentials',
+    icon: '🐘',
+    cards: [
+      { front: 'SELECT ... WHERE', back: 'SELECT name, email FROM users WHERE age >= 18 ORDER BY name LIMIT 10; — the core read query: choose columns, filter rows, sort, and cap results.', topic: 'SQL' },
+      { front: 'INNER vs LEFT JOIN', back: 'INNER JOIN: only rows with matches in BOTH tables. LEFT JOIN: ALL rows from the left table, with NULLs where the right side has no match.', topic: 'SQL' },
+      { front: 'GROUP BY + HAVING', back: 'GROUP BY collapses rows into groups for aggregates (COUNT, SUM, AVG). WHERE filters rows BEFORE grouping; HAVING filters groups AFTER. ', topic: 'SQL' },
+      { front: 'Index', back: 'A sorted data structure (usually B-tree) that makes lookups O(log n) instead of full-table scans. Speeds up reads; slightly slows writes. Index your WHERE/JOIN columns.', topic: 'SQL' },
+      { front: 'ACID', back: 'Atomicity (all or nothing), Consistency (valid state to valid state), Isolation (concurrent transactions don\'t interfere), Durability (committed = permanent). The transaction guarantees.', topic: 'SQL' },
+      { front: 'Primary vs Foreign key', back: 'Primary key: unique identifier for each row in a table. Foreign key: a column referencing another table\'s primary key — how relationships are modeled.', topic: 'SQL' },
+      { front: 'Normalization', back: 'Organizing data to eliminate duplication: each fact stored once (1NF: atomic values, 2NF: no partial dependency, 3NF: no transitive dependency). Denormalize deliberately for read speed.', topic: 'SQL' },
+      { front: 'SQL injection defense', back: 'NEVER concatenate user input into queries. Use parameterized queries / prepared statements — the driver sends values separately from the SQL text.', topic: 'SQL' },
+    ],
+  },
+  {
+    label: 'Design Patterns',
+    icon: '🏗️',
+    cards: [
+      { front: 'Singleton', back: 'Ensures a class has exactly ONE instance with a global access point (config, connection pool). Use sparingly — it\'s global state and complicates testing.', topic: 'Patterns' },
+      { front: 'Factory', back: 'A function/class that creates objects for you, hiding the construction logic. Callers ask for "a notification" and the factory decides Email vs SMS vs Push.', topic: 'Patterns' },
+      { front: 'Observer (Pub/Sub)', back: 'Objects subscribe to events; the subject notifies all subscribers when state changes. Powers event listeners, React state updates, and message queues.', topic: 'Patterns' },
+      { front: 'Strategy', back: 'Define a family of interchangeable algorithms behind one interface — pass the algorithm in instead of hardcoding if/else chains. Example: Array.sort(comparator).', topic: 'Patterns' },
+      { front: 'Decorator', back: 'Wraps an object to add behavior without changing its class. Example: middleware wrapping a request handler with logging/auth.', topic: 'Patterns' },
+      { front: 'Adapter', back: 'Translates one interface into another so incompatible code can work together — like a power plug adapter for APIs (wrapping a legacy client in your new interface).', topic: 'Patterns' },
+      { front: 'SOLID: S & O', back: 'Single Responsibility: one reason to change per class/module. Open/Closed: open for extension, closed for modification — add behavior via new code, not edits to stable code.', topic: 'Patterns' },
+      { front: 'SOLID: L, I & D', back: 'Liskov: subtypes must be usable wherever the base type is. Interface Segregation: many small interfaces beat one fat one. Dependency Inversion: depend on abstractions, not concrete classes.', topic: 'Patterns' },
     ],
   },
 ];

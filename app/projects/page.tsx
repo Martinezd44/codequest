@@ -1,10 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { topics } from '@/lib/data/topics';
 import { projects, getProjectsByTopic } from '@/lib/data/projects';
-import { getProgress } from '@/lib/progress';
+import { useProgress } from '@/lib/useProgress';
 
 const difficultyStyle = {
   Easy: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
@@ -13,11 +12,7 @@ const difficultyStyle = {
 };
 
 export default function ProjectsPage() {
-  const [completedProjects, setCompleted] = useState<string[]>([]);
-
-  useEffect(() => {
-    setCompleted(getProgress().completedProjects ?? []);
-  }, []);
+  const completedProjects = useProgress()?.completedProjects ?? [];
 
   const topicsWithProjects = topics.filter(t => getProjectsByTopic(t.id).length > 0);
   const totalProjects = projects.length;
@@ -28,7 +23,7 @@ export default function ProjectsPage() {
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-white mb-2">Projects</h1>
         <p className="text-zinc-400 mb-4">
-          Apply what you've learned by building real projects. Each topic has Easy, Medium, and Hard projects.
+          Apply what you&apos;ve learned by building real projects. Each topic has Easy, Medium, and Hard projects.
         </p>
         <div className="flex items-center gap-6 text-sm">
           <span className="text-zinc-400">

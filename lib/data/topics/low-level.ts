@@ -688,7 +688,7 @@ _start:
   const regs = { rax: 0, rbx: 0, rcx: 0, rdx: 0 };
   const val = (s) => regs.hasOwnProperty(s) ? regs[s] : parseInt(s);
   for (const line of instructions) {
-    const [op, dst, src] = line.trim().split(/\s+/);
+    const [op, dst, src] = line.trim().split(/\\s+/);
     if (op === 'mov') regs[dst] = val(src);
     else if (op === 'add') regs[dst] += val(src);
     else if (op === 'sub') regs[dst] -= val(src);
@@ -965,22 +965,42 @@ float adc_to_voltage(uint16_t raw) {
         {
           id: 'low-4-ex1',
           title: 'Hardware Register Bit Operations',
-          description: 'Simulate embedded hardware register manipulation. Implement setPin, clearPin, togglePin, and readPin functions that operate on individual bits of a 32-bit register value.',
+          entryFn: 'gpioDemo',
+          description: 'Simulate embedded hardware register manipulation. Implement setPin, clearPin, togglePin, and readPin functions that operate on individual bits of a 32-bit register value. The gpioDemo driver is already complete — the tests exercise all four functions through it.',
           type: 'coding',
           starterCode: `function setPin(reg, pin)    { /* set bit 'pin' in reg */ }
 function clearPin(reg, pin)  { /* clear bit 'pin' in reg */ }
 function togglePin(reg, pin) { /* toggle bit 'pin' in reg */ }
-function readPin(reg, pin)   { /* return 0 or 1 */ }`,
+function readPin(reg, pin)   { /* return 0 or 1 */ }
+
+// Test driver (already complete — do not modify):
+function gpioDemo(reg, pin) {
+  return {
+    set: setPin(reg, pin),
+    clear: clearPin(reg, pin),
+    toggle: togglePin(reg, pin),
+    read: readPin(reg, pin),
+  };
+}`,
           solution: `function setPin(reg, pin)    { return reg | (1 << pin); }
 function clearPin(reg, pin)  { return reg & ~(1 << pin); }
 function togglePin(reg, pin) { return reg ^ (1 << pin); }
-function readPin(reg, pin)   { return (reg >> pin) & 1; }`,
+function readPin(reg, pin)   { return (reg >> pin) & 1; }
+
+function gpioDemo(reg, pin) {
+  return {
+    set: setPin(reg, pin),
+    clear: clearPin(reg, pin),
+    toggle: togglePin(reg, pin),
+    read: readPin(reg, pin),
+  };
+}`,
           testCases: [
-            { input: [0b00000000, 3], expected: 0b00001000 },
-            { input: [0b11111111, 3], expected: 0b11110111 },
-            { input: [0b00001000, 3], expected: 0b00000000 },
+            { input: [0b00000000, 3], expected: { set: 8, clear: 0, toggle: 8, read: 0 }, label: 'Bit 3 on empty register' },
+            { input: [0b11111111, 3], expected: { set: 255, clear: 247, toggle: 247, read: 1 }, label: 'Bit 3 on full register' },
+            { input: [0b00001000, 0], expected: { set: 9, clear: 8, toggle: 9, read: 0 }, label: 'Bit 0' },
           ],
-          hints: ['setPin: reg | (1 << pin)', 'clearPin: reg & ~(1 << pin)', 'togglePin: reg ^ (1 << pin)'],
+          hints: ['setPin: reg | (1 << pin)', 'clearPin: reg & ~(1 << pin)', 'togglePin: reg ^ (1 << pin)', 'readPin: (reg >> pin) & 1'],
         },
         {
           id: 'low-4-ex2',

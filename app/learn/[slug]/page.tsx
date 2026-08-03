@@ -1,20 +1,15 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { use } from 'react';
 import { getTopicById } from '@/lib/data/topics';
-import { getProgress } from '@/lib/progress';
+import { useProgress } from '@/lib/useProgress';
 import ProgressBar from '@/components/ProgressBar';
 
 export default function TopicPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const topic = getTopicById(slug);
-  const [completedLessons, setCompleted] = useState<string[]>([]);
-
-  useEffect(() => {
-    setCompleted(getProgress().completedLessons);
-  }, []);
+  const completedLessons = useProgress()?.completedLessons ?? [];
 
   if (!topic) {
     return (
