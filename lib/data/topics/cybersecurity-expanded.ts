@@ -1,4 +1,5 @@
 import type { Topic } from '../../types';
+import { cybersecurityAdvancedExtraLessons } from './cybersecurity-advanced-expanded';
 
 export const cybersecurityAdvancedTopic: Topic = {
   id: 'cybersecurity-advanced',
@@ -9,7 +10,7 @@ export const cybersecurityAdvancedTopic: Topic = {
   textColor: 'text-violet-400',
   borderColor: 'border-violet-500/30',
   difficulty: 'Advanced',
-  tags: ['Cryptography', 'Reverse Engineering', 'Assembly', 'CTF'],
+  tags: ['Cryptography', 'Reverse Engineering', 'Assembly', 'CTF', 'Web Exploitation', 'Forensics', 'Malware Analysis', 'Cloud Security', 'Threat Modelling'],
   lessons: [
 
     // ── LESSON 1: CRYPTOGRAPHY FUNDAMENTALS ──────────────────────────────────
@@ -948,6 +949,7 @@ jnz    .exit_fail    ; jump to failure if debugger detected (eax != 0)
         },
       ],
     },
+    ...cybersecurityAdvancedExtraLessons,
   ],
 };
 

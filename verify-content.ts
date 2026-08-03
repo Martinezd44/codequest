@@ -6,10 +6,13 @@
  */
 import { readdirSync } from 'fs';
 import { join } from 'path';
-import { topics } from './lib/data/topics';
-import { challenges } from './lib/data/challenges';
 import { runTestCases } from './lib/testRunner';
 import { findStrayBackticks } from './lib/checkTemplateLiterals';
+
+// NOTE: the topic/challenge data is imported DYNAMICALLY inside main(), after
+// the backtick scan. A stray backtick makes those files unparseable, so a
+// static import here would crash the process before the check that diagnoses
+// it could ever run — which defeats the entire point of the check.
 
 /**
  * Lesson prose lives in template literals, so a backtick used for inline code
@@ -34,8 +37,14 @@ function checkBackticks(): number {
 async function main() {
   const backtickIssues = checkBackticks();
   if (backtickIssues > 0) {
-    console.log(`\n${backtickIssues} stray backtick(s) inside template literals — these break the build.\n`);
+    console.log(`\n${backtickIssues} stray backtick(s) inside template literals — these break the build.`);
+    console.log('Fix these first; the data files cannot be parsed until they are resolved.\n');
+    process.exit(1);
   }
+
+  // Imported here, not at the top, so the scan above runs first (see note).
+  const { topics } = await import('./lib/data/topics');
+  const { challenges } = await import('./lib/data/challenges');
 
   // atob polyfill for Node (used by the JWT-decoding exercise)
   if (typeof globalThis.atob === 'undefined') {
