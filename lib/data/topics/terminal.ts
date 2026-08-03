@@ -1,4 +1,5 @@
 import type { Topic } from '../../types';
+import { terminalExtraLessons } from './terminal-expanded';
 
 export const terminalTopic: Topic = {
   id: 'terminal',
@@ -9,7 +10,7 @@ export const terminalTopic: Topic = {
   textColor: 'text-green-400',
   borderColor: 'border-green-500/30',
   difficulty: 'Beginner',
-  tags: ['Bash', 'Linux', 'Shell', 'Git'],
+  tags: ['Bash', 'Linux', 'Shell', 'Git', 'Processes', 'SSH', 'awk', 'Permissions', 'Dotfiles'],
   lessons: [
     {
       id: 'term-1',
@@ -593,5 +594,6 @@ Examples:
         { question: 'What should ALWAYS be in your .gitignore file?', options: ['The README.md', 'Source code files', '.env files (secrets), node_modules/, log files', 'Your git config'], correct: 2, explanation: '.env contains secrets (API keys, passwords) that must never be committed. node_modules/ is hundreds of MB that can always be restored with npm install. Always gitignore these from day one.' },
       ],
     },
+    ...terminalExtraLessons,
   ],
 };
