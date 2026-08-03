@@ -1,5 +1,6 @@
 import type { Topic } from '../../types';
 import { webdevExtraLessons } from './webdev-extra';
+import { jobprepExtraLessons } from './jobprep-expanded';
 
 export const webdevTopic: Topic = {
   id: 'webdev',
@@ -1217,7 +1218,7 @@ export const jobprepTopic: Topic = {
   textColor: 'text-teal-400',
   borderColor: 'border-teal-500/30',
   difficulty: 'Intermediate',
-  tags: ['Interviews', 'Resume', 'System Design', 'Career'],
+  tags: ['Interviews', 'Resume', 'System Design', 'Career', 'Negotiation', 'Take-Homes', 'Study Plan', 'Onboarding'],
   lessons: [
     {
       id: 'job-1',
@@ -1941,5 +1942,6 @@ Examples:
         },
       ],
     },
+    ...jobprepExtraLessons,
   ],
 };
