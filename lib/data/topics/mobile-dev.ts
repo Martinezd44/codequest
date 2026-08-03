@@ -1,4 +1,5 @@
 import type { Topic } from '../../types';
+import { mobileDevExtraLessons } from './mobile-dev-expanded';
 
 export const mobileDevelopmentTopic: Topic = {
   id: 'mobile-dev',
@@ -9,7 +10,7 @@ export const mobileDevelopmentTopic: Topic = {
   textColor: 'text-blue-400',
   borderColor: 'border-blue-500/30',
   difficulty: 'Intermediate',
-  tags: ['Flutter', 'React Native', 'Swift', 'Kotlin'],
+  tags: ['Flutter', 'React Native', 'Swift', 'Kotlin', 'Lifecycle', 'Offline', 'Performance', 'Notifications', 'App Store'],
   lessons: [
 
     // ── LESSON 1: FLUTTER & DART ─────────────────────────────────────────────
@@ -1130,5 +1131,6 @@ struct WeatherView: View {
         },
       ],
     },
+    ...mobileDevExtraLessons,
   ],
 };
