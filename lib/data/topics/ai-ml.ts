@@ -1,4 +1,5 @@
 import type { Topic } from '../../types';
+import { aiMlExtraLessons } from './ai-ml-expanded';
 
 export const aiMlTopic: Topic = {
   id: 'ai-ml',
@@ -9,7 +10,7 @@ export const aiMlTopic: Topic = {
   textColor: 'text-violet-400',
   borderColor: 'border-violet-500/30',
   difficulty: 'Intermediate',
-  tags: ['Machine Learning', 'Neural Networks', 'LLMs', 'Prompt Engineering', 'AI Agents', 'Python'],
+  tags: ['Machine Learning', 'Neural Networks', 'LLMs', 'Prompt Engineering', 'AI Agents', 'Transformers', 'RAG', 'Model Evaluation', 'Responsible AI'],
   lessons: [
     {
       id: 'ml-fundamentals',
@@ -699,5 +700,6 @@ print(result)`,
         },
       ],
     },
+    ...aiMlExtraLessons,
   ],
 };
