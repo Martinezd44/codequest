@@ -1,4 +1,5 @@
 import type { Topic } from '../../types';
+import { webdevExtraLessons } from './webdev-extra';
 
 export const webdevTopic: Topic = {
   id: 'webdev',
@@ -9,7 +10,7 @@ export const webdevTopic: Topic = {
   textColor: 'text-orange-400',
   borderColor: 'border-orange-500/30',
   difficulty: 'Beginner',
-  tags: ['HTML', 'CSS', 'JavaScript', 'React'],
+  tags: ['HTML', 'CSS', 'JavaScript', 'Responsive', 'Accessibility', 'Performance', 'PWA', 'CORS', 'CSP'],
   lessons: [
     {
       id: 'web-1',
@@ -657,6 +658,7 @@ console.log(typeof v, v + 1);`,
         },
       ],
     },
+    ...webdevExtraLessons,
   ],
 };
 
