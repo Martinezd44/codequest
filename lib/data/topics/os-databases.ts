@@ -1,4 +1,5 @@
 import type { Topic } from '../../types';
+import { databasesExtraLessons } from './databases-expanded';
 
 export const operatingSystemsTopic: Topic = {
   id: 'operating-systems',
@@ -634,7 +635,7 @@ export const databasesTopic: Topic = {
   textColor: 'text-teal-400',
   borderColor: 'border-teal-500/30',
   difficulty: 'Intermediate',
-  tags: ['SQL', 'NoSQL', 'ACID', 'Indexes', 'Normalization', 'Query Optimization'],
+  tags: ['SQL', 'NoSQL', 'ACID', 'Indexes', 'Normalization', 'Query Optimization', 'Joins', 'Transactions', 'Scaling'],
   lessons: [
     {
       id: 'db-sql-fundamentals',
@@ -1260,5 +1261,6 @@ CAP Theorem (for distributed systems):
         },
       ],
     },
+    ...databasesExtraLessons,
   ],
 };

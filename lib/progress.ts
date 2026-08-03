@@ -158,3 +158,64 @@ export function resetProgress(): void {
   localStorage.removeItem(KEY);
   notify();
 }
+
+// ── Backup / restore ─────────────────────────────────────────────────────────
+// All progress lives in one localStorage key, so clearing browser data wipes it
+// permanently. These let the user keep a file backup and move between devices.
+
+/** Download the current progress as a timestamped .json file. */
+export function exportProgress(): void {
+  if (typeof window === 'undefined') return;
+  const data = JSON.stringify({ ...getProgress(), _exportedAt: new Date().toISOString() }, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `codequest-progress-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+export interface ImportResult {
+  ok: boolean;
+  message: string;
+}
+
+/**
+ * Restore progress from an exported file's text.
+ * Merges with existing progress rather than replacing it, so importing an old
+ * backup can never lose newer work: id lists are unioned, XP/streak/quiz scores
+ * take the higher value.
+ */
+export function importProgress(json: string): ImportResult {
+  let incoming: Partial<UserProgress>;
+  try {
+    incoming = JSON.parse(json) as Partial<UserProgress>;
+  } catch {
+    return { ok: false, message: 'That file is not valid JSON.' };
+  }
+  if (typeof incoming !== 'object' || incoming === null || !Array.isArray(incoming.completedLessons)) {
+    return { ok: false, message: 'That does not look like a CodeQuest progress file.' };
+  }
+
+  const current = getProgress();
+  const union = (a: string[] = [], b: string[] = []) => [...new Set([...a, ...b])];
+
+  const merged: UserProgress = {
+    completedLessons: union(current.completedLessons, incoming.completedLessons),
+    solvedChallenges: union(current.solvedChallenges, incoming.solvedChallenges),
+    solvedExercises: union(current.solvedExercises, incoming.solvedExercises),
+    completedProjects: union(current.completedProjects, incoming.completedProjects),
+    quizScores: { ...current.quizScores },
+    xp: Math.max(current.xp ?? 0, incoming.xp ?? 0),
+    streak: Math.max(current.streak ?? 0, incoming.streak ?? 0),
+    lastVisit: new Date().toISOString(),
+  };
+  for (const [id, score] of Object.entries(incoming.quizScores ?? {})) {
+    merged.quizScores[id] = Math.max(merged.quizScores[id] ?? 0, score);
+  }
+
+  saveProgress(merged);
+  const added = merged.completedLessons.length - current.completedLessons.length;
+  return { ok: true, message: `Progress restored. ${added > 0 ? `${added} new lesson${added === 1 ? '' : 's'} added.` : 'Everything in that file was already saved.'}` };
+}

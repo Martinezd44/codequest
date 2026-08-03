@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { topics } from '@/lib/data/topics';
 import { challenges } from '@/lib/data/challenges';
-import { resetProgress, touchStreak } from '@/lib/progress';
+import { resetProgress, touchStreak, exportProgress, importProgress } from '@/lib/progress';
 import { useProgress } from '@/lib/useProgress';
+import { getNextLesson } from '@/lib/nextLesson';
 import ProgressBar from '@/components/ProgressBar';
 
 const totalLessons = topics.reduce((sum, t) => sum + t.lessons.length, 0);
@@ -13,6 +14,8 @@ const totalLessons = topics.reduce((sum, t) => sum + t.lessons.length, 0);
 export default function Dashboard() {
   const progress = useProgress();
   const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [importMsg, setImportMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
 
   // Record today's visit for the streak counter (writes, then notifies subscribers).
   useEffect(() => {
@@ -24,11 +27,20 @@ export default function Dashboard() {
     setShowResetConfirm(false);
   }
 
+  async function handleImportFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const result = importProgress(await file.text());
+    setImportMsg({ ok: result.ok, text: result.message });
+    e.target.value = ''; // allow re-picking the same file
+  }
+
   if (!progress) return null;
 
   const lessonsCompleted = progress.completedLessons.length;
   const challengesSolved = progress.solvedChallenges.length;
   const overallPct = Math.round((lessonsCompleted / totalLessons) * 100);
+  const nextUp = getNextLesson(progress.completedLessons);
 
   return (
     <div className="p-8 max-w-6xl">
@@ -57,18 +69,82 @@ export default function Dashboard() {
       )}
 
       {/* Header */}
-      <div className="flex items-start justify-between mb-8">
+      <div className="flex items-start justify-between mb-6 gap-4 flex-wrap">
         <div>
           <h1 className="text-3xl font-bold text-white mb-1">Welcome back!</h1>
           <p className="text-zinc-400">Your journey to becoming an engineer continues.</p>
         </div>
-        <button
-          onClick={() => setShowResetConfirm(true)}
-          className="text-xs text-zinc-500 hover:text-red-400 border border-zinc-700 hover:border-red-500/50 px-3 py-1.5 rounded-lg transition-colors mt-1"
-        >
-          Reset Progress
-        </button>
+        <div className="flex items-center gap-2 mt-1">
+          <button
+            onClick={exportProgress}
+            title="Download your progress as a JSON file"
+            className="text-xs text-zinc-400 hover:text-cyan-400 border border-zinc-700 hover:border-cyan-500/50 px-3 py-1.5 rounded-lg transition-colors"
+          >
+            Export
+          </button>
+          <button
+            onClick={() => fileInput.current?.click()}
+            title="Restore progress from a previously exported file"
+            className="text-xs text-zinc-400 hover:text-cyan-400 border border-zinc-700 hover:border-cyan-500/50 px-3 py-1.5 rounded-lg transition-colors"
+          >
+            Import
+          </button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept="application/json,.json"
+            onChange={handleImportFile}
+            className="hidden"
+          />
+          <button
+            onClick={() => setShowResetConfirm(true)}
+            className="text-xs text-zinc-500 hover:text-red-400 border border-zinc-700 hover:border-red-500/50 px-3 py-1.5 rounded-lg transition-colors"
+          >
+            Reset
+          </button>
+        </div>
       </div>
+
+      {importMsg && (
+        <div
+          className={`mb-6 rounded-lg border px-4 py-3 text-sm flex items-start justify-between gap-4 ${
+            importMsg.ok
+              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+              : 'bg-red-500/10 border-red-500/30 text-red-300'
+          }`}
+        >
+          <span>{importMsg.text}</span>
+          <button onClick={() => setImportMsg(null)} className="text-zinc-400 hover:text-white flex-shrink-0">
+            ✕
+          </button>
+        </div>
+      )}
+
+      {/* Continue where you left off */}
+      {nextUp && (
+        <Link
+          href={`/learn/${nextUp.topicId}/${nextUp.lessonId}`}
+          className="block bg-gradient-to-r from-cyan-500/10 to-transparent border border-cyan-500/30 hover:border-cyan-400/60 rounded-xl p-5 mb-8 transition-colors group"
+        >
+          <div className="flex items-center gap-4">
+            <span className="text-3xl flex-shrink-0">{nextUp.topicIcon}</span>
+            <div className="flex-1 min-w-0">
+              <div className="text-xs uppercase tracking-wide text-cyan-400 font-semibold mb-1">
+                {nextUp.isStart ? 'Start here' : 'Pick up where you left off'}
+              </div>
+              <div className="text-white font-semibold text-lg truncate group-hover:text-cyan-300 transition-colors">
+                {nextUp.lessonTitle}
+              </div>
+              <div className="text-zinc-400 text-sm mt-0.5">
+                {nextUp.topicTitle} · Lesson {nextUp.index} of {nextUp.total} · {nextUp.duration}
+              </div>
+            </div>
+            <span className="text-cyan-400 font-medium text-sm flex-shrink-0 group-hover:translate-x-0.5 transition-transform">
+              {nextUp.isStart ? 'Begin' : 'Continue'} →
+            </span>
+          </div>
+        </Link>
+      )}
 
       {/* Stats bar */}
       <div className="grid grid-cols-5 gap-4 mb-8">
