@@ -1,4 +1,5 @@
 import type { Topic } from '../../types';
+import { securityExtraLessons } from './security-expanded';
 
 export const securityTopic: Topic = {
   id: 'cybersecurity',
@@ -9,7 +10,7 @@ export const securityTopic: Topic = {
   textColor: 'text-red-400',
   borderColor: 'border-red-500/30',
   difficulty: 'Intermediate',
-  tags: ['Security', 'CTF', 'Networking', 'Python'],
+  tags: ['Security', 'CTF', 'Authentication', 'Phishing', 'Secure Coding', 'Privacy', 'Careers'],
   lessons: [
     {
       id: 'sec-1',
@@ -558,5 +559,6 @@ function decode(text, shift) { return encode(text, 26 - shift); }`,
         { question: 'You need to store a user\'s password in a database. What should you store?', options: ['The plain text password', 'The password encrypted with AES', 'A bcrypt or Argon2 hash of the password', 'A SHA-256 hash of the password'], correct: 2, explanation: 'bcrypt and Argon2 are designed specifically for password hashing — they\'re intentionally slow (tunable cost factor) to slow down brute-force attacks. SHA-256 is too fast. AES is reversible — if your key is leaked, all passwords are exposed.' },
       ],
     },
+    ...securityExtraLessons,
   ],
 };
