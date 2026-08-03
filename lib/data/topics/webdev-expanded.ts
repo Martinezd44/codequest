@@ -1,5 +1,6 @@
 import type { Topic } from '../../types';
 import { reactNodeExtraLessons } from './react-node-expanded';
+import { javascriptExtraLessons } from './javascript-expanded';
 
 export const javascriptTopic: Topic = {
   id: 'javascript',
@@ -10,7 +11,7 @@ export const javascriptTopic: Topic = {
   textColor: 'text-yellow-400',
   borderColor: 'border-yellow-500/30',
   difficulty: 'Intermediate',
-  tags: ['JavaScript', 'ES6+', 'Async', 'Event Loop', 'Closures', 'Prototypes'],
+  tags: ['JavaScript', 'ES6+', 'Async', 'Event Loop', 'Closures', 'Prototypes', 'TypeScript', 'Modules', 'Performance'],
   lessons: [
     {
       id: 'js-closures-scope',
@@ -877,6 +878,7 @@ console.log(prices);
         },
       ],
     },
+    ...javascriptExtraLessons,
   ],
 };
 
