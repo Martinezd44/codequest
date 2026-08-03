@@ -1,4 +1,5 @@
 import type { Topic } from '../../types';
+import { computerArchitectureExtraLessons } from './computer-architecture-expanded';
 
 export const computerArchitectureTopic: Topic = {
   id: 'computer-architecture',
@@ -9,7 +10,7 @@ export const computerArchitectureTopic: Topic = {
   textColor: 'text-rose-400',
   borderColor: 'border-rose-500/30',
   difficulty: 'Intermediate',
-  tags: ['Binary', 'CPU', 'Assembly', 'Cache', 'Hardware', 'Low-Level'],
+  tags: ['Binary', 'CPU', 'Assembly', 'Cache', 'Hardware', 'Digital Logic', 'Pipelining', 'RISC vs CISC', 'Multicore', 'GPUs'],
   lessons: [
     {
       id: 'ca-binary-numbers',
@@ -1237,5 +1238,6 @@ int main() {
         },
       ],
     },
+    ...computerArchitectureExtraLessons,
   ],
 };
