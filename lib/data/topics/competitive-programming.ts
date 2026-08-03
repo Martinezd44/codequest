@@ -1,4 +1,5 @@
 import type { Topic } from '../../types';
+import { competitiveProgrammingExtraLessons } from './competitive-programming-expanded';
 
 export const competitiveProgrammingTopic: Topic = {
   id: 'competitive-programming',
@@ -9,7 +10,7 @@ export const competitiveProgrammingTopic: Topic = {
   textColor: 'text-amber-400',
   borderColor: 'border-amber-500/30',
   difficulty: 'Advanced',
-  tags: ['Algorithms', 'Contests', 'Problem Solving'],
+  tags: ['Algorithms', 'Contests', 'Problem Solving', 'Graphs', 'Union-Find', 'Number Theory', 'Binary Search', 'Strategy'],
   lessons: [
     // ── LESSON 1: GREEDY ALGORITHMS ──────────────────────────────────────────
     {
@@ -1201,5 +1202,6 @@ function mutableRangeDemo(nums, ops) {
         },
       ],
     },
+    ...competitiveProgrammingExtraLessons,
   ],
 };
