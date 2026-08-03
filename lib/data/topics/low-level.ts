@@ -1,4 +1,5 @@
 import type { Topic } from '../../types';
+import { lowLevelExtraLessons } from './low-level-expanded';
 
 export const lowLevelTopic: Topic = {
   id: 'low-level',
@@ -9,7 +10,7 @@ export const lowLevelTopic: Topic = {
   textColor: 'text-orange-400',
   borderColor: 'border-orange-500/30',
   difficulty: 'Advanced',
-  tags: ['C', 'Assembly', 'Pointers', 'Embedded'],
+  tags: ['C', 'Assembly', 'Pointers', 'Embedded', 'Linking', 'gdb', 'Sanitizers', 'Concurrency', 'Syscalls', 'Caches'],
   lessons: [
 
     // ── LESSON 1: C FUNDAMENTALS ──────────────────────────────────────────────
@@ -1053,5 +1054,6 @@ function gpioDemo(reg, pin) {
         },
       ],
     },
+    ...lowLevelExtraLessons,
   ],
 };
